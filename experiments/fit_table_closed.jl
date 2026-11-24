@@ -59,10 +59,19 @@ function fit_explicit(p0, a, b, μ̂, Σ̂)
     return res.minimum, t
 end
 
+# The warm start throws InfeasibleMomentsError when some axis has no
+# univariate solution; the row is then reported as "--".
 function fit_ws(a, b, μ̂, Σ̂)
     t = @elapsed begin
-        μ0, Σ0 = warm_start_diagonal(μ̂, Σ̂, a, b)
-        L, _ = fit_explicit(make_param_vec_from_μ_Σ(μ0, Σ0), a, b, μ̂, Σ̂)
+        ws = try
+            warm_start_diagonal(μ̂, Σ̂, a, b)
+        catch e
+            e isa InfeasibleMomentsError || rethrow()
+            println(stderr, "warm start infeasible: ", sprint(showerror, e))
+            nothing
+        end
+        ws === nothing && return NaN, NaN
+        L, _ = fit_explicit(make_param_vec_from_μ_Σ(ws...), a, b, μ̂, Σ̂)
     end
     return L, t
 end
@@ -81,7 +90,7 @@ function fit_newuoa(p0, a, b, μ̂, Σ̂)
     return best[], t
 end
 
-cell(L, t) = @sprintf("%.2f / %.1e", t, L)
+cell(L, t) = isnan(t) ? "--" : @sprintf("%.2f / %.1e", t, L)
 
 function main()
     set_loss_gamma!(1.0)

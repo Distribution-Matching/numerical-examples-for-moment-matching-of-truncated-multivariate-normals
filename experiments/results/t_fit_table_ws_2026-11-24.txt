@@ -1,0 +1,46 @@
+ex.       ν     m0  LBFGS-FD             LBFGS-AD             NEWUOA               LBFGS-explicit       LBFGS-explicit+WS   
+2.1     4.0   0.81  --                   --                   --                   0.52 / 8.6e-05       0.22 / 2.2e-05      
+2.2     4.0   0.42  --                   --                   --                   0.59 / 2.3e-05       0.24 / 4.1e-05      
+2.3     4.0   0.36  --                   --                   --                   2.43 / 1.1e-04       --                  
+2.4     4.0   0.53  --                   --                   --                   0.10 / 8.4e-05       0.01 / 8.9e-05      
+3.1     4.0   0.75  --                   --                   --                   2.95 / 1.5e-05       0.89 / 8.0e-05      
+3.2     4.0   0.46  --                   --                   --                   1.26 / 5.5e-05       0.68 / 4.8e-05      
+4.1     4.0   0.78  --                   --                   --                   18.68 / 5.1e-05      9.93 / 8.5e-05      
+5.1     4.0   0.65  --                   --                   --                   9.51 / 9.3e-05       4.56 / 7.3e-05      
+5.2     4.0   0.43  --                   --                   --                   7.82 / 6.8e-05       5.29 / 2.3e-05      
+2.1    10.0   0.84  --                   --                   --                   0.35 / 5.0e-05       0.20 / 9.0e-05      
+2.2    10.0   0.43  --                   --                   --                   0.41 / 3.5e-05       0.16 / 7.3e-05      
+2.3    10.0   0.38  --                   --                   --                   2.32 / 1.3e-04       --                  
+2.4    10.0   0.57  --                   --                   --                   0.08 / 2.3e-05       0.04 / 9.2e-05      
+3.1    10.0   0.81  --                   --                   --                   1.97 / 3.6e-05       1.27 / 9.1e-05      
+3.2    10.0   0.49  --                   --                   --                   1.08 / 8.3e-05       0.69 / 8.6e-05      
+4.1    10.0   0.81  --                   --                   --                   15.86 / 8.3e-05      10.69 / 4.2e-05     
+5.1    10.0   0.72  --                   --                   --                   14.70 / 5.2e-05      11.59 / 1.8e-05     
+5.2    10.0   0.47  --                   --                   --                   16.85 / 2.7e-05      13.93 / 5.1e-06     
+  Activating project at `~/git/ivana_yoni_work/numerical-examples-for-moment-matching-of-truncated-multivariate-normals/experiments`
+┌ Warning: ws
+│   e = InfeasibleMomentsError: TDist(4.0) truncated to [-1.0, 0.5] with mean -0.1 and variance 0.2: Newton did not converge within 100 iterations; the two-sided t feasible region is not yet characterised, so the target is presumably outside it
+└ @ Main ~/git/ivana_yoni_work/numerical-examples-for-moment-matching-of-truncated-multivariate-normals/experiments/t_fit_table.jl:114
+┌ Warning: ws
+│   e = InfeasibleMomentsError: TDist(10.0) truncated to [-1.0, 0.5] with mean -0.1 and variance 0.2: Newton did not converge within 100 iterations; the two-sided t feasible region is not yet characterised, so the target is presumably outside it
+└ @ Main ~/git/ivana_yoni_work/numerical-examples-for-moment-matching-of-truncated-multivariate-normals/experiments/t_fit_table.jl:114
+
+LaTeX rows:
+2.1 & box & 4 & 0.81 & -- & -- & -- & 0.52 / $8.6\mathrm{e}\text{-}5$ & 0.22 / $2.2\mathrm{e}\text{-}5$ \\
+2.2 & box & 4 & 0.42 & -- & -- & -- & 0.59 / $2.3\mathrm{e}\text{-}5$ & 0.24 / $4.1\mathrm{e}\text{-}5$ \\
+2.3 & M.W. semi-inf. & 4 & 0.36 & -- & -- & -- & 2.43 / $1.1\mathrm{e}\text{-}4$ & -- \\
+2.4 & box & 4 & 0.53 & -- & -- & -- & 0.10 / $8.4\mathrm{e}\text{-}5$ & 0.01 / $8.9\mathrm{e}\text{-}5$ \\
+3.1 & cube & 4 & 0.75 & -- & -- & -- & 2.95 / $1.5\mathrm{e}\text{-}5$ & 0.89 / $8.0\mathrm{e}\text{-}5$ \\
+3.2 & semi-inf. & 4 & 0.46 & -- & -- & -- & 1.26 / $5.5\mathrm{e}\text{-}5$ & 0.68 / $4.8\mathrm{e}\text{-}5$ \\
+4.1 & box & 4 & 0.78 & -- & -- & -- & 18.68 / $5.1\mathrm{e}\text{-}5$ & 9.93 / $8.5\mathrm{e}\text{-}5$ \\
+5.1 & [-2,2]^5 & 4 & 0.65 & -- & -- & -- & 9.51 / $9.3\mathrm{e}\text{-}5$ & 4.56 / $7.3\mathrm{e}\text{-}5$ \\
+5.2 & [-1.5,1.5]^5 & 4 & 0.43 & -- & -- & -- & 7.82 / $6.8\mathrm{e}\text{-}5$ & 5.29 / $2.3\mathrm{e}\text{-}5$ \\
+2.1 & box & 10 & 0.84 & -- & -- & -- & 0.35 / $5.0\mathrm{e}\text{-}5$ & 0.20 / $9.0\mathrm{e}\text{-}5$ \\
+2.2 & box & 10 & 0.43 & -- & -- & -- & 0.41 / $3.5\mathrm{e}\text{-}5$ & 0.16 / $7.3\mathrm{e}\text{-}5$ \\
+2.3 & M.W. semi-inf. & 10 & 0.38 & -- & -- & -- & 2.32 / $1.3\mathrm{e}\text{-}4$ & -- \\
+2.4 & box & 10 & 0.57 & -- & -- & -- & 0.08 / $2.3\mathrm{e}\text{-}5$ & 0.04 / $9.2\mathrm{e}\text{-}5$ \\
+3.1 & cube & 10 & 0.81 & -- & -- & -- & 1.97 / $3.6\mathrm{e}\text{-}5$ & 1.27 / $9.1\mathrm{e}\text{-}5$ \\
+3.2 & semi-inf. & 10 & 0.49 & -- & -- & -- & 1.08 / $8.3\mathrm{e}\text{-}5$ & 0.69 / $8.6\mathrm{e}\text{-}5$ \\
+4.1 & box & 10 & 0.81 & -- & -- & -- & 15.86 / $8.3\mathrm{e}\text{-}5$ & 10.69 / $4.2\mathrm{e}\text{-}5$ \\
+5.1 & [-2,2]^5 & 10 & 0.72 & -- & -- & -- & 14.70 / $5.2\mathrm{e}\text{-}5$ & 11.59 / $1.8\mathrm{e}\text{-}5$ \\
+5.2 & [-1.5,1.5]^5 & 10 & 0.47 & -- & -- & -- & 16.85 / $2.7\mathrm{e}\text{-}5$ & 13.93 / $5.1\mathrm{e}\text{-}6$ \\
