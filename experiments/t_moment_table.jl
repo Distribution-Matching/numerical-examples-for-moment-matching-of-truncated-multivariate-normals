@@ -4,8 +4,7 @@ t_moment_table.jl
 Student-t counterpart of moment_table.jl. For each configuration of
 moment_table.jl, the truncated t_7 (the order-4 table needed by the
 gradient when fitting a t_5) with the example's (μ, Σ, A) (Σ as the
-scale matrix), compute every primitive moment {m^(κ) : |κ| ≤ 4} (or a
-single κ at n = 4) via
+scale matrix), compute every primitive moment {m^(κ) : |κ| ≤ 4} via
     (a) the t recursion (TruncatedMvT) on the package's base case:
         Genz–Bretz QMC from AdditionalDistributions.jl at n ≥ 3
         (4·10^4 samples per probability), adaptive cubature at n = 2;
@@ -52,7 +51,7 @@ bundled(name, n, idx; single_κ = nothing) = (ex = get_example(n = n, index = id
 const CONFIGS = [
     bundled("2.1", 2, 1), bundled("2.4", 2, 4),
     bundled("3.1", 3, 1), bundled("3.3", 3, 3),
-    bundled("4.1", 4, 1; single_κ = [1, 1, 1, 1]),
+    bundled("4.1", 4, 1),
 ]
 
 function multiindices(n, L)

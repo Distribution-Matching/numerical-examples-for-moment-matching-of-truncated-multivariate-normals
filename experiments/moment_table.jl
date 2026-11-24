@@ -13,8 +13,9 @@ parameters via
     (b) direct adaptive cubature on each moment integral
         (HCubature.jl at rtol = 1e-6).
 A tight-tolerance hcubature run gives the reference moments for the
-max-relative-error column. Semi-infinite bounds are clipped to μ ± 10·σ
-for the hcubature methods; the Kan–Robotti recursion handles ±Inf
+max-relative-error column. Infinite bounds are mapped to a bounded
+interval by a change of variables (`hcubature_inf`) for the cubature
+methods, as in t_moment_table.jl; the Kan–Robotti recursion handles ±Inf
 natively via the Genz–Bretz separation-of-variables step.
 
 The configurations tie back to the bundled
@@ -75,14 +76,8 @@ const CONFIGS = [
     bundled_config("2.4", 2, 4, "bundled n=2 ex 4: centred, mildly correlated, tight box"),
     bundled_config("3.1", 3, 1, "bundled n=3 ex 1: off-centre, finite asymmetric box"),
     bundled_config("3.3", 3, 3, "Genz–Bretz Phi3ex (G&B 2009 §1.3.1): centred, semi-infinite"),
-    # --- Single complicated 4th-order moment at n = 4 ---
-    # Direct hcubature on all 70 moments is too slow at the reference
-    # tolerance; the joint cross-moment κ = (1,1,1,1) is enough to
-    # show that even one 4D quartic-Gaussian integral is slower than
-    # the KR pipeline computing the whole 70-moment table.
-    bundled_config("4.1", 4, 1,
-                   "bundled n=4 ex 1: single κ = (1,1,1,1)";
-                   single_κ = [1, 1, 1, 1]),
+    # --- Full order-≤4 table (70 moments) at n = 4 ---
+    bundled_config("4.1", 4, 1, "bundled n=4 ex 1: full moment table"),
     # The former KR-only scalability sweep (n = 5, 6, 7) has moved to
     # gradient_table.jl, where the closed-form gradient column carries
     # the same scaling information for the paper's Table 2.
@@ -124,24 +119,12 @@ function moments_kr_qmc(cfg::Config, κs)
 end
 
 # ----------------------------------------------------------------------
-# Method (b): direct adaptive cubature on each moment, with ±Inf clipped
-# to μ ± 10·σ.
+# Method (b): direct adaptive cubature on each moment, with ±Inf mapped
+# to a bounded interval by hcubature_inf's change of variables.
 # ----------------------------------------------------------------------
-
-function clip_inf_bounds(cfg::Config)
-    a = copy(cfg.a)
-    b = copy(cfg.b)
-    for i in 1:cfg.n
-        σi = sqrt(cfg.Σ[i, i])
-        if isinf(a[i]); a[i] = cfg.μ[i] - 10 * σi; end
-        if isinf(b[i]); b[i] = cfg.μ[i] + 10 * σi; end
-    end
-    return a, b
-end
 
 function moment_hcubature(cfg::Config, κ; rtol, atol, maxevals)
     nrm = MvNormal(cfg.μ, cfg.Σ)
-    a_clip, b_clip = clip_inf_bounds(cfg)
     integrand = x -> begin
         p = 1.0
         @inbounds for i in eachindex(κ)
@@ -151,7 +134,7 @@ function moment_hcubature(cfg::Config, κ; rtol, atol, maxevals)
         end
         return p * pdf(nrm, x)
     end
-    val, _ = hcubature(integrand, a_clip, b_clip;
+    val, _ = hcubature_inf(integrand, cfg.a, cfg.b;
                        rtol = rtol, atol = atol, maxevals = maxevals)
     return val
 end
