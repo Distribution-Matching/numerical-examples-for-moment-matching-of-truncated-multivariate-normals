@@ -37,6 +37,9 @@ experiments/t_limit.jl           # paper normal-limit table: t_ν fits for
                                  #   ν = 10, …, 200 vs the normal fit
 experiments/t_generic_loss.jl    # type-generic cubature loss of the t (FD/AD baselines)
 experiments/t_moment_table.jl    # paper moment-cost table, t rows
+experiments/momtrunc_moment_table.jl  # moment tables of the paper's moment-cost table:
+experiments/momtrunc_moment_table.R   #   TruncatedDistributions.jl vs R package MomTrunc,
+                                 #   normal and t_7 (calls R)
 experiments/t_gradient_table.jl  # paper gradient-cost table, t columns (closed form
                                  #   vs ForwardDiff vs FD), n = 1, …, 6
 experiments/intro_example.jl     # paper introduction: the worked n = 3 example
@@ -71,6 +74,7 @@ OPENBLAS_NUM_THREADS=1 julia --project=experiments experiments/t_fit_table.jl
 OPENBLAS_NUM_THREADS=1 julia --project=experiments experiments/t_gradient_table.jl
 OPENBLAS_NUM_THREADS=1 julia --project=experiments experiments/fit_table_closed.jl
 OPENBLAS_NUM_THREADS=1 julia --project=experiments experiments/t_moment_table.jl
+OPENBLAS_NUM_THREADS=1 julia --project=experiments experiments/momtrunc_moment_table.jl
 OPENBLAS_NUM_THREADS=1 julia --project=experiments experiments/t_limit.jl
 OPENBLAS_NUM_THREADS=1 julia --project=experiments experiments/intro_example.jl
 OPENBLAS_NUM_THREADS=1 julia --project=experiments experiments/tmvtnorm_adapter.jl
@@ -80,6 +84,8 @@ OPENBLAS_NUM_THREADS=1 julia --project=experiments experiments/example_2_3_longr
 
 The `tmvtnorm` comparison needs R with the `tmvtnorm` package on the
 `PATH`; set `REUSE_R=1` to re-score saved R fits without refitting.
+The MomTrunc comparison needs R with the `MomTrunc` and `microbenchmark`
+packages; `REUSE_R=1` likewise re-scores its saved R output.
 The scripts need TruncatedDistributions.jl 0.7 or later, which implements
 the paper's averaged Frobenius loss
 `L = ½·(1/n)‖μA − μ̂‖² + γ·½·(1/n²)‖ΣA − Σ̂‖²_F` and its log-Cholesky
@@ -87,3 +93,64 @@ parameter vector.
 
 Each script prints a human-readable summary plus ready-to-paste LaTeX
 table rows. Dependencies are declared in `experiments/Project.toml`.
+
+## Study summaries
+
+### TruncatedDistributions.jl vs MomTrunc on the moment tables (2026-11-13)
+
+Script: `experiments/momtrunc_moment_table.jl` (+ `.R`). Output:
+`experiments/results/momtrunc_moment_table_2026-11-13.txt`, R exchange
+files in `experiments/results/momtrunc/`.
+
+*Question.* The paper's moment-cost table times the recursion of
+TruncatedDistributions.jl against direct cubature. How does it compare
+with the R package MomTrunc 6.1 (`momentsTMD`), which implements the same
+recursions (Kan–Robotti for the normal, Galarza et al. 2021 for the t)?
+
+*Setup.* The examples and moment sets of the paper table: all moments of
+order at most 4 for examples 2.1, 2.4, 3.1, 3.3, and the single moment
+x1·x2·x3·x4 for 4.1, for the normal and for the t_7 (the order-4 table
+the gradient needs when fitting a t_5), with (μ, Σ, A) as in the
+example. Julia uses exactly the settings of `moment_table.jl` and
+`t_moment_table.jl` (Genz–Bretz QMC base case). `momentsTMD` returns the
+grid of all moments componentwise below its `kappa` argument, so three
+call patterns are timed: one call per moment, one call per maximal
+moment, and a single call with `kappa = (4, …, 4)`. The last fails for
+the t, since MomTrunc requires an integer ν greater than the total order.
+The fastest valid pattern is reported. Times are minimum wall-clock,
+single-threaded, both packages in the same session on the same machine
+(Apple Silicon, R 4.5.1, Julia with OPENBLAS_NUM_THREADS=1). Errors are
+maximum relative errors of the conditional moments E[X^κ | X ∈ A],
+|κ| ≥ 1, against the cubature references of the two paper scripts.
+MomTrunc does not return the box probability, so its time covers M − 1
+moments and the Julia time all M.
+
+*Results.*
+
+| law | ex. | n | M | Julia time | Julia err | MomTrunc time | MomTrunc err | MomTrunc / Julia |
+|---|---|---|---|---|---|---|---|---|
+| normal | 2.1 | 2 | 15 | 451 µs | 2.8e-8 | 965 µs | 2.0e-10 | 2.1× |
+| normal | 2.4 | 2 | 15 | 409 µs | 5.3e-5 | 943 µs | 1.7e-11 | 2.3× |
+| normal | 3.1 | 3 | 35 | 4.9 ms | 7.1e-6 | 5.5 ms | 6.1e-5 | 1.1× |
+| normal | 3.3 | 3 | 35 | 2.8 ms | 1.1e-6 | 5.5 ms | 1.5e-7 | 2.0× |
+| normal | 4.1 | 4 | 1 | 19.9 ms | 3.1e-9 | 2.0 ms | 1.4e-11 | 0.1× |
+| t_7 | 2.1 | 2 | 15 | 18.5 ms | 4.6e-10 | 51.6 ms | 6.2e-5 | 2.8× |
+| t_7 | 2.4 | 2 | 15 | 5.5 ms | 7.2e-11 | 51.5 ms | 6.1e-3 | 9.3× |
+| t_7 | 3.1 | 3 | 35 | 122 ms | 1.1e-6 | 801 ms | 1.3e-4 | 6.6× |
+| t_7 | 3.3 | 3 | 35 | 373 ms | 3.8e-6 | 472 ms | 5.7e-5 | 1.3× |
+| t_7 | 4.1 | 4 | 1 | 494 ms | 1.4e-6 | 589 ms | 1.5e-5 | 1.2× |
+
+*Findings.*
+- On full order-4 tables, TruncatedDistributions.jl is 1.1–2.3× faster
+  than MomTrunc for the normal and 1.3–9.3× faster for the t_7.
+- For the t_7 it is also one to two orders of magnitude more accurate
+  (MomTrunc errors 1.5e-5 to 6.1e-3, Julia 7e-11 to 4e-6).
+- For the normal, MomTrunc is often more accurate (its base case is
+  mvtnorm's `pmvnorm`, exact in two dimensions), and on the single
+  moment of 4.1 it is 10× faster. There it computes only the 16 moments
+  below (1,1,1,1), while TruncatedDistributions.jl builds the recursion
+  states for all orders up to `max_moment_levels = 4`.
+- The two packages differ by small constant factors, not orders of
+  magnitude. The gains in the paper come from the recursion (against
+  direct cubature) and from the closed-form gradient, not from the
+  implementation language.

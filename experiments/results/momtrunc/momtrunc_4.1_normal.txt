@@ -1,0 +1,3 @@
+time;percall=1.983375e-03;maximal=1.974724e-03;grid=2.823014e-03
+best;maximal
+1,1,1,1;8.9545709066906383e+01
