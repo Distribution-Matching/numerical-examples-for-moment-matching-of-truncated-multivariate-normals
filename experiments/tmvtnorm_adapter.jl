@@ -26,14 +26,19 @@ using Printf
 BLAS.set_num_threads(1)
 
 const OUTDIR = joinpath(@__DIR__, "results", "tmvtnorm_adapter")
-const PANEL = [("2.1", 2, 1), ("2.2", 2, 2), ("2.3", 2, 3), ("2.4", 2, 4),
-               ("3.1", 3, 1), ("3.2", 3, 2), ("4.1", 4, 1),
-               ("5.1", 5, 1), ("5.2", 5, 2), ("6.1", 6, 1), ("6.2", 6, 2),
-               ("7.1", 7, 1), ("7.2", 7, 2), ("8.1", 8, 1), ("8.2", 8, 2)]
+const PANEL = [("2.1", 2, 1), ("2.2", 2, 2), ("2.3", 2, 3), ("2.4", 2, 4), ("2.5", 2, 5),
+               ("3.1", 3, 1), ("3.2", 3, 2), ("3.3", 3, 3), ("3.4", 3, 4), ("3.5", 3, 5),
+               ("4.1", 4, 1),
+               ("5.1", 5, 1), ("5.2", 5, 2), ("5.3", 5, 3), ("5.4", 5, 4),
+               ("6.1", 6, 1), ("6.2", 6, 2),
+               ("7.1", 7, 1), ("7.2", 7, 2), ("8.1", 8, 1), ("8.2", 8, 2), ("8.3", 8, 3)]
+# ROWS (comma-separated ids) restricts a run to those rows.
+const ROWSEL = filter(!isempty, split(get(ENV, "ROWS", ""), ","))
+selected(id) = isempty(ROWSEL) || id in ROWSEL
 
 joinnum(v) = join((isinf(x) ? (x > 0 ? "Inf" : "-Inf") : repr(x) for x in v), ";")
 
-# Targets exactly as in fit_table.jl: Kan–Robotti moments rounded to 1 decimal.
+# Targets exactly as in fit_table.jl: Kan–Robotti moments rounded to 2 decimals.
 function targets(n, idx)
     ex = get_example(n = n, index = idx)
     set_kr_base_backend!(:mvnormalcdf)
@@ -44,7 +49,7 @@ function targets(n, idx)
     m0 = raw_moment_from_indices(d, Int[])
     m1 = [raw_moment_from_indices(d, [i]) for i in 1:n] ./ m0
     m2 = [raw_moment_from_indices(d, [i, j]) for i in 1:n, j in 1:n] ./ m0
-    return round.(m1; digits = 1), round.(m2 .- m1 * m1'; digits = 1), a, b
+    return round.(m1; digits = 2), round.(m2 .- m1 * m1'; digits = 2), a, b
 end
 
 # Common evaluator: cubature base case up to n = 4; Genz–Bretz QMC (seeded)
@@ -96,6 +101,7 @@ function main()
     open(joinpath(OUTDIR, "targets.csv"), "w") do io
         println(io, "id,n,mu_hat,Sigma_hat,a,b")
         for (id, n, idx) in PANEL
+            selected(id) || continue
             μ̂, Σ̂, a, b = targets(n, idx)
             tg[id] = (μ̂, Σ̂, a, b)
             println(io, join([id, n, joinnum(μ̂), joinnum(vec(permutedims(Σ̂))),
@@ -126,6 +132,7 @@ function main()
     end
     println("\nCells (mle, gmm) per row:")
     for (id, _, _) in PANEL
+        selected(id) || continue
         println(id, " & ", join(latex[id], " & "))
     end
 end

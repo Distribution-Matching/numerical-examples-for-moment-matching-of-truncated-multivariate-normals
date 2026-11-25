@@ -22,7 +22,7 @@ from the bundled example panel of TruncatedDistributions.jl:
       polish at n = 6; marginal-loss endpoint (no polish) at n ≥ 7.
 
 Protocol (§6.1): targets are the example's truncated moments rounded
-to 1 decimal — computed by the Kan–Robotti recursion at n ≤ 6 and by
+to 2 decimals — computed by the Kan–Robotti recursion at n ≤ 6 and by
 rejection sampling (2·10^5 accepted draws, seeded) at n ≥ 7. Caps:
 50 outer iterations, 60 s wall-clock, loss target L < 10^-4. All runs
 are single-threaded.
@@ -77,17 +77,24 @@ const PANEL = [
     PanelRow("2.2", 2, 2, "box"),
     PanelRow("2.3", 2, 3, "M.W. semi-inf."),
     PanelRow("2.4", 2, 4, "box"),
+    PanelRow("2.5", 2, 5, "W.M. semi-inf."),
     PanelRow("3.1", 3, 1, "cube"),
     PanelRow("3.2", 3, 2, "semi-inf."),
+    PanelRow("3.3", 3, 3, "G.B. semi-inf."),
+    PanelRow("3.4", 3, 4, "M.W. semi-inf."),
+    PanelRow("3.5", 3, 5, "MomTrunc box"),
     PanelRow("4.1", 4, 1, "box"),
     PanelRow("5.1", 5, 1, "[-2,2]^5"),
     PanelRow("5.2", 5, 2, "[-1.5,1.5]^5"),
+    PanelRow("5.3", 5, 3, "G.B. box"),
+    PanelRow("5.4", 5, 4, "M.W. semi-inf."),
     PanelRow("6.1", 6, 1, "[-2,2]^6"),
     PanelRow("6.2", 6, 2, "[-1.5,1.5]^6"),
     PanelRow("7.1", 7, 1, "[-2,2]^7"),
     PanelRow("7.2", 7, 2, "[-1.5,1.5]^7"),
     PanelRow("8.1", 8, 1, "[-2,2]^8"),
     PanelRow("8.2", 8, 2, "[-1.5,1.5]^8"),
+    PanelRow("8.3", 8, 3, "G.B. box"),
     PanelRow("9.1", 9, 1, "[-2,2]^9"),
     PanelRow("9.2", 9, 2, "[-1.5,1.5]^9"),
     PanelRow("10.1", 10, 1, "[-2,2]^10"),
@@ -121,7 +128,7 @@ function rejection_moments(ex; rng = Random.Xoshiro(0))
     return vec(mean(kept; dims = 2)), cov(kept; dims = 2)
 end
 
-function target_moments(row::PanelRow; digits::Int = 1)
+function target_moments(row::PanelRow; digits::Int = 2)
     ex = get_example(n = row.n, index = row.index)
     if row.n <= 6
         set_kr_base_backend!(:mvnormalcdf)
@@ -302,7 +309,8 @@ function tableA()
     println("Table A: gradient-source comparison (LBFGS-FD / LBFGS-AD / LBFGS-explicit / NEWUOA)")
     println("="^78)
     latex = String[]
-    for row in filter(r -> r.n <= 5, PANEL)
+    rowsel = filter(!isempty, split(get(ENV, "ROWS", ""), ","))
+    for row in filter(r -> r.n <= 5 && (isempty(rowsel) || r.label in rowsel), PANEL)
         μ̂, Σ̂, a, b, _ = target_moments(row)
         pm = box_mass(row)
         p0 = make_param_vec_from_μ_Σ(μ̂, Σ̂)
@@ -397,7 +405,7 @@ end
 function main()
     which = isempty(ARGS) ? ["A", "B", "C"] : ARGS
     set_loss_gamma!(GAMMA)   # covariance weight; all methods share it
-    println("Panel targets: KR moments (n ≤ 6) / rejection sampling (n ≥ 7), rounded to 1 decimal.")
+    println("Panel targets: KR moments (n ≤ 6) / rejection sampling (n ≥ 7), rounded to 2 decimals.")
     println("Averaged loss L = ½(1/n)‖μA−μ̂‖² + γ·½(1/n²)‖ΣA−Σ̂‖²_F with γ = $(GAMMA); base case seeded ($(BCD_SEED)).")
     println("Caps: $(MAX_ITERS) iterations, $(TIME_CAP) s, target L < $(FTARGET).")
     @info "warmup (JIT)..."

@@ -28,7 +28,7 @@ set_moment_mc!(; above = 100)   # recursion, not rejection sampling, at n = 7, 8
 const EXAMPLES = vcat(
     [("1.1", [0.0], fill(1.0, 1, 1), [-1.0], [1.0]),
      ("1.2", [0.5], fill(2.25, 1, 1), [-1.0], [2.0])],
-    [("$n.$i", n, i) for (n, is) in ((2, 1:4), (3, 1:3), (4, 1:1), (5, 1:2), (6, 1:2), (7, 1:2), (8, 1:2))
+    [("$n.$i", n, i) for (n, is) in ((2, 1:5), (3, 1:5), (4, 1:1), (5, 1:4), (6, 1:2), (7, 1:2), (8, 1:3))
      for i in is])
 
 unpack(e::Tuple{String,Int,Int}) = begin

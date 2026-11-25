@@ -6,7 +6,7 @@ table on the panel rows 2.1–8.2: L-BFGS on the closed-form gradient from
 the naive start (explicit) and from the coordinate warm start (+WS), and
 NEWUOA on the recursion loss. Targets are the truncated mean and
 covariance of each example, by the Kan–Robotti recursion (now affordable
-at every n of the panel), rounded to one decimal. Loss weight γ = 1;
+at every n of the panel), rounded to two decimals. Loss weight γ = 1;
 caps: 50 iterations, 60 s (enforced inside the objective for NEWUOA),
 target L < 1e-4. The FD and AD columns (n ≤ 4) do not depend on the
 recursion and come from fit_table.jl.
@@ -31,10 +31,15 @@ BLAS.set_num_threads(1)
 const FTARGET = 1e-4
 const TIME_CAP = 60.0
 const SEED = 20260706
-const PANEL = [("2.1", 2, 1), ("2.2", 2, 2), ("2.3", 2, 3), ("2.4", 2, 4),
-               ("3.1", 3, 1), ("3.2", 3, 2), ("4.1", 4, 1),
-               ("5.1", 5, 1), ("5.2", 5, 2), ("6.1", 6, 1), ("6.2", 6, 2),
-               ("7.1", 7, 1), ("7.2", 7, 2), ("8.1", 8, 1), ("8.2", 8, 2)]
+const PANEL = [("2.1", 2, 1), ("2.2", 2, 2), ("2.3", 2, 3), ("2.4", 2, 4), ("2.5", 2, 5),
+               ("3.1", 3, 1), ("3.2", 3, 2), ("3.3", 3, 3), ("3.4", 3, 4), ("3.5", 3, 5),
+               ("4.1", 4, 1),
+               ("5.1", 5, 1), ("5.2", 5, 2), ("5.3", 5, 3), ("5.4", 5, 4),
+               ("6.1", 6, 1), ("6.2", 6, 2),
+               ("7.1", 7, 1), ("7.2", 7, 2), ("8.1", 8, 1), ("8.2", 8, 2), ("8.3", 8, 3)]
+# ROWS (comma-separated ids) restricts a run to those rows.
+const ROWSEL = filter(!isempty, split(get(ENV, "ROWS", ""), ","))
+selected(id) = isempty(ROWSEL) || id in ROWSEL
 const OPTS = Optim.Options(show_trace = false, iterations = 50, time_limit = TIME_CAP,
                            callback = s -> s.f_x < FTARGET)
 
@@ -49,7 +54,7 @@ function targets(n, idx)
     m0 = raw_moment_from_indices(d, Int[])
     m1 = [raw_moment_from_indices(d, [i]) for i in 1:n] ./ m0
     m2 = [raw_moment_from_indices(d, [i, j]) for i in 1:n, j in 1:n] ./ m0
-    return round.(m1; digits = 1), round.(m2 .- m1 * m1'; digits = 1), a, b, m0
+    return round.(m1; digits = 2), round.(m2 .- m1 * m1'; digits = 2), a, b, m0
 end
 
 function fit_explicit(p0, a, b, μ̂, Σ̂)
@@ -99,6 +104,7 @@ function main()
     end
     println(@sprintf("%-5s %6s  %-18s %-18s %-18s", "ex.", "m0", "NEWUOA", "explicit", "+WS"))
     for (id, n, idx) in PANEL
+        selected(id) || continue
         μ̂, Σ̂, a, b, m0 = targets(n, idx)
         p0 = make_param_vec_from_μ_Σ(μ̂, Σ̂)
         rn = fit_newuoa(p0, a, b, μ̂, Σ̂)

@@ -5,8 +5,8 @@ Companion to the paper's Student-t benchmark. Moment matching for the
 box-truncated multivariate t_ν with fixed ν on the panel rows 2.1–4.1 of
 the Gaussian tables, at ν ∈ {4, 10}. Targets are the truncated mean and
 covariance of t_ν(μ, Σ) for the example's (μ, Σ, A), computed by the
-truncated-t recursion on an adaptive-cubature base case and rounded to one
-decimal, as in the Gaussian tables. Every method optimises the same loss
+truncated-t recursion on an adaptive-cubature base case and rounded to two
+decimals, as in the Gaussian tables. Every method optimises the same loss
 (γ = 1), with the same caps: 50 outer iterations, 60 s, target L < 1e-4.
 
   LBFGS-FD       L-BFGS with finite-difference gradients on a type-generic
@@ -51,9 +51,13 @@ const SEED = 20261015
 const NUS = (4.0, 10.0)
 const PANEL = [("2.1", 2, 1, "box"), ("2.2", 2, 2, "box"),
                ("2.3", 2, 3, "M.W. semi-inf."), ("2.4", 2, 4, "box"),
+               ("2.5", 2, 5, "W.M. semi-inf."),
                ("3.1", 3, 1, "cube"), ("3.2", 3, 2, "semi-inf."),
+               ("3.3", 3, 3, "G.B. semi-inf."), ("3.4", 3, 4, "M.W. semi-inf."),
+               ("3.5", 3, 5, "MomTrunc box"),
                ("4.1", 4, 1, "box"), ("5.1", 5, 1, "[-2,2]^5"),
-               ("5.2", 5, 2, "[-1.5,1.5]^5")]
+               ("5.2", 5, 2, "[-1.5,1.5]^5"), ("5.3", 5, 3, "G.B. box"),
+               ("5.4", 5, 4, "M.W. semi-inf.")]
 const OPTS = Optim.Options(show_trace = false, iterations = MAX_ITERS,
                            time_limit = TIME_CAP, callback = s -> s.f_x < FTARGET)
 
@@ -63,12 +67,12 @@ function targets(ν, n, idx)
     ex = get_example(n = n, index = idx)
     a = collect(Float64, ex.a); b = collect(Float64, ex.b)
     # cubature base case up to n = 4; seeded QMC at n = 5, where cubature
-    # is too slow (the targets are rounded to one decimal either way)
+    # is too slow (the targets are rounded to two decimals either way)
     set_kr_base_backend!(n <= 4 ? :hcubature : :mvnormalcdf); reseed!()
     d = TruncatedMvT(ν, collect(Float64, ex.μ), Matrix{Float64}(ex.Σ), a, b;
                      max_moment_levels = 2)
-    μ̂ = round.(mean(d); digits = 1)
-    Σ̂ = round.(Matrix(cov(d)); digits = 1)
+    μ̂ = round.(mean(d); digits = 2)
+    Σ̂ = round.(Matrix(cov(d)); digits = 2)
     return μ̂, Σ̂, a, b, tp(d)
 end
 
