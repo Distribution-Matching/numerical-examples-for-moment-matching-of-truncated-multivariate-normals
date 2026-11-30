@@ -73,7 +73,11 @@ function targets(ν, n, idx)
                      max_moment_levels = 2)
     μ̂ = round.(mean(d); digits = 2)
     Σ̂ = round.(Matrix(cov(d)); digits = 2)
-    return μ̂, Σ̂, a, b, tp(d)
+    m0 = tp(d)
+    # Every method works on the standardised problem (TruncatedDistributions
+    # `standardise`): target (0, R̂) on the standardised box, as in the paper.
+    _, μ̂, Σ̂, a, b = standardise(μ̂, Σ̂, a, b)
+    return μ̂, Σ̂, a, b, m0
 end
 
 naive_p0(ν, μ̂, Σ̂) = make_param_vec_from_μ_Σ(μ̂, ((ν - 2) / ν) .* Σ̂)

@@ -940,11 +940,11 @@ version = "1.10.0"
 
 [[deps.TruncatedDistributions]]
 deps = ["ADTypes", "AdditionalDistributions", "Combinatorics", "Distributions", "DistributionsFactories", "ForwardDiff", "HCubature", "LinearAlgebra", "MvNormalCDF", "NLSolversBase", "Optim", "PDMats", "Parameters", "Printf", "Random", "Statistics"]
-git-tree-sha1 = "56775a6ab83f6b4d073fa1c9c15576e653ea5165"
-repo-rev = "27c06002804058216f900d44bacc9b060428721b"
+git-tree-sha1 = "9f13fedd0dff224af62f2866b506a1338485c165"
+repo-rev = "c2e8c7c6b1f061bbf9a679261373180c4f8d43f0"
 repo-url = "https://github.com/Distribution-Matching/TruncatedDistributions.jl"
 uuid = "77af390e-3af4-4cd8-bbfa-7ab7569c172d"
-version = "0.6.0"
+version = "0.7.0"
 
 [[deps.TypeUtils]]
 deps = ["InverseFunctions", "LinearAlgebra", "Requires"]

@@ -143,6 +143,9 @@ function target_moments(row::PanelRow; digits::Int = 2)
         p_mass = NaN     # reported from a dedicated QMC call instead
     end
     a = collect(Float64, ex.a); b = collect(Float64, ex.b)
+    # Every method works on the standardised problem (TruncatedDistributions
+    # `standardise`): target (0, R̂) on the standardised box, as in the paper.
+    _, μ̂, Σ̂, a, b = standardise(μ̂, Σ̂, a, b)
     return μ̂, Σ̂, a, b, p_mass
 end
 

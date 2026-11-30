@@ -123,7 +123,10 @@ function main()
         L = NaN
         if status == "ok"
             μ, Σ = parse_r_coef(unq(r[col["names"]]), unq(r[col["coef"]]), n)
-            L = loss_gamma1(μ, Σ, tg[id][3], tg[id][4], tg[id][1], tg[id][2])
+            # scored by the package's loss, on the standardised problem
+            st, μ̃ᶻ, R̃, aᶻ, bᶻ = standardise(tg[id][1], tg[id][2], tg[id][3], tg[id][4])
+            μᶻ, Σᶻ = standardise_params(st, μ, Σ)
+            L = loss_gamma1(μᶻ, Σᶻ, aᶻ, bᶻ, μ̃ᶻ, R̃)
         end
         println(@sprintf("%-5s %-12s %3s %-17s %9.2f %11.1e %5s", id, method,
                          unq(r[col["N"]]), unq(r[col["design"]]), t, L,

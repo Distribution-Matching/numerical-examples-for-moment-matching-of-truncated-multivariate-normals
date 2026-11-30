@@ -42,7 +42,10 @@ function rounded_targets(ν)
         set_kr_base_backend!(:hcubature)
         d = TruncatedMvT(ν, collect(Float64, ex.μ), Matrix{Float64}(ex.Σ), a, b)
     end
-    return round.(collect(mean(d)); digits = 1), round.(Matrix(cov(d)); digits = 1)
+    # standardised problem, as in the package fits: (μ̃ᶻ = 0, R̂, aᶻ, bᶻ)
+    _, μ̂, Σ̂, aᶻ, bᶻ = standardise(round.(collect(mean(d)); digits = 1),
+                                   round.(Matrix(cov(d)); digits = 1), a, b)
+    return μ̂, Σ̂, aᶻ, bᶻ
 end
 
 function report(label, r)
@@ -58,7 +61,7 @@ println("example 2.3: μ = ", collect(ex.μ), ", diag(Σ) = ", diag(Matrix(ex.Σ
 opts() = Optim.Options(iterations = 3000, time_limit = 100.0, g_abstol = 0.0,
                        callback = s -> s.f_x < 1e-10)
 
-let (μ̂, Σ̂) = rounded_targets(nothing)
+let (μ̂, Σ̂, a, b) = rounded_targets(nothing)
     println("normal targets: μ̂ = ", μ̂, ", Σ̂ = ", Σ̂)
     fg!(F, G, p) = vector_fg_true_loss(F, G, p, a, b, μ̂, Σ̂)
     set_kr_base_backend!(:hcubature)
@@ -77,7 +80,7 @@ let (μ̂, Σ̂) = rounded_targets(nothing)
 end
 
 for ν in (4.0, 10.0)
-    μ̂, Σ̂ = rounded_targets(ν)
+    μ̂, Σ̂, a, b = rounded_targets(ν)
     println("t targets, ν = $ν: μ̂ = ", μ̂, ", Σ̂ = ", Σ̂)
     set_kr_base_backend!(:hcubature)
     fg!(F, G, p) = vector_fg_true_loss_t(F, G, p, ν, a, b, μ̂, Σ̂)

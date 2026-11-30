@@ -38,7 +38,7 @@ println("forward:  P(X∈A) = ", @sprintf("%.3f", tp(d)))
 println("          μ_A = [", showvec(mean(d)), "]")
 println("          Σ_A = [", showmat(Matrix(cov(d))), "]")
 
-kw = (; gamma = 1.0, ftarget = 1e-12, iterations = 300, time_limit = 300.0, seed = SEED)
+kw = (; gamma = 1.0, ftarget = 1e-10, seed = 1)   # as in the paper's Section 5 script
 
 μN, ΣN, infoN = fit_mvnormal(μ̃, Σ̃, a, b; kw...)
 dN = TruncatedMvNormal(μN, Matrix(ΣN), a, b)

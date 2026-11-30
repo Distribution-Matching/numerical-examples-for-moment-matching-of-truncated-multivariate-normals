@@ -54,7 +54,11 @@ function targets(n, idx)
     m0 = raw_moment_from_indices(d, Int[])
     m1 = [raw_moment_from_indices(d, [i]) for i in 1:n] ./ m0
     m2 = [raw_moment_from_indices(d, [i, j]) for i in 1:n, j in 1:n] ./ m0
-    return round.(m1; digits = 2), round.(m2 .- m1 * m1'; digits = 2), a, b, m0
+    # Every method works on the standardised problem (TruncatedDistributions
+    # `standardise`): target (0, R̂) on the standardised box, as in the paper.
+    _, μ̂, Σ̂, aᶻ, bᶻ = standardise(round.(m1; digits = 2),
+                                   round.(m2 .- m1 * m1'; digits = 2), a, b)
+    return μ̂, Σ̂, aᶻ, bᶻ, m0
 end
 
 function fit_explicit(p0, a, b, μ̂, Σ̂)

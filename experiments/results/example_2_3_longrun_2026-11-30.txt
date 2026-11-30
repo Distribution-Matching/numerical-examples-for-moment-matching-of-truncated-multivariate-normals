@@ -1,0 +1,21 @@
+example 2.3: μ = [0.5, 0.5], diag(Σ) = [1.0, 2.0]
+normal targets: μ̂ = [0.0, 0.0], Σ̂ = [1.0 0.5773502691896258; 0.5773502691896258 1.0]
+normal cubature, restart 0     iterations =   245   L = 1.371e-03   μ = [347.0, 253.0]   diag(Σ) = [1850.0, 988.0]
+normal cubature, restart 1     iterations =     1   L = 1.371e-03   μ = [347.0, 253.0]   diag(Σ) = [1850.0, 988.0]
+normal cubature, restart 2     iterations =     1   L = 1.371e-03   μ = [347.0, 253.0]   diag(Σ) = [1850.0, 988.0]
+normal cubature, restart 3     iterations =     1   L = 1.371e-03   μ = [347.0, 253.0]   diag(Σ) = [1850.0, 988.0]
+normal QMC, seed 1             iterations =    45   L = 1.513e-03   μ = [7.49, 5.72]   diag(Σ) = [40.3, 23.5]
+normal QMC, seed 2             iterations =    51   L = 1.449e-03   μ = [9.4, 7.14]   diag(Σ) = [50.4, 29.0]
+normal QMC, seed 3             iterations =    33   L = 1.401e-03   μ = [10.9, 8.24]   diag(Σ) = [58.1, 33.4]
+normal QMC, seed 20260706      iterations =    44   L = 1.546e-03   μ = [6.65, 5.09]   diag(Σ) = [35.9, 21.0]
+t targets, ν = 4.0: μ̂ = [0.0, 0.0], Σ̂ = [1.0 0.5000000000000001; 0.5000000000000001 1.0]
+t ν=4 cubature, restart 0      iterations =  2209   L = 2.384e-03   μ = [11.8, 7.93]   diag(Σ) = [0.00257, 0.00117]
+t ν=4 cubature, restart 1      iterations =  2233   L = 2.384e-03   μ = [11.8, 7.93]   diag(Σ) = [0.000357, 0.000162]
+t targets, ν = 10.0: μ̂ = [0.0, 0.0], Σ̂ = [1.0 0.5345224838248488; 0.5345224838248488 1.0]
+t ν=10 cubature, restart 0     iterations =  1946   L = 2.736e-03   μ = [26.1, 19.0]   diag(Σ) = [0.075, 0.04]
+t ν=10 cubature, restart 1     iterations =     1   L = 2.736e-03   μ = [26.1, 19.0]   diag(Σ) = [0.075, 0.04]
+  Activating project at `~/git/ivana_yoni_work/numerical-examples-for-moment-matching-of-truncated-multivariate-normals/experiments`
+┌ Warning: Assignment to `a` in soft scope is ambiguous because a global variable by the same name exists: `a` will be treated as a new local. Disambiguate by using `local a` to suppress this warning or `global a` to assign to the existing global variable.
+└ @ ~/git/ivana_yoni_work/numerical-examples-for-moment-matching-of-truncated-multivariate-normals/experiments/example_2_3_longrun.jl:83
+┌ Warning: Assignment to `b` in soft scope is ambiguous because a global variable by the same name exists: `b` will be treated as a new local. Disambiguate by using `local b` to suppress this warning or `global b` to assign to the existing global variable.
+└ @ ~/git/ivana_yoni_work/numerical-examples-for-moment-matching-of-truncated-multivariate-normals/experiments/example_2_3_longrun.jl:83

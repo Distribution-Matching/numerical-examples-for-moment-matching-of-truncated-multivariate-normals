@@ -20,7 +20,8 @@ TruncatedDistributions = "77af390e-3af4-4cd8-bbfa-7ab7569c172d"
 # Pinned to the master commit carrying the log-Cholesky parameterisation theta = (mu, V),
 # gamma = 1, the skip of zero-weight (infinite) faces in the moment recursion, the warm
 # start via DistributionsFactories 0.2, robust handling of invalid and unattainable
-# targets, and the literature examples 2.5, 3.4, 3.5 and 5.4 (unreleased, after 0.6.0).
+# targets, the literature examples 2.5, 3.4, 3.5 and 5.4, and standardised fits
+# (issue #7; unreleased 0.7.0).
 # Switch to the registered version (drop this [sources] entry, add a [compat] bound)
 # once the paper is submitted and the package is released.
-TruncatedDistributions = {rev = "27c06002804058216f900d44bacc9b060428721b", url = "https://github.com/Distribution-Matching/TruncatedDistributions.jl"}
+TruncatedDistributions = {rev = "c2e8c7c6b1f061bbf9a679261373180c4f8d43f0", url = "https://github.com/Distribution-Matching/TruncatedDistributions.jl"}

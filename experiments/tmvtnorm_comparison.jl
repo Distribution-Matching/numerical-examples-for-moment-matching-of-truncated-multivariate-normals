@@ -115,7 +115,7 @@ function main()
     set_kr_base_backend!(:mvnormalcdf)
     # JIT warm-up so the timings below are post-compilation.
     let ex = get_example(n = 2, index = 1)
-        fit_mvnormal(ex.μ̂, Matrix(ex.Σ̂), ex.a, ex.b; gamma = 1.0, seed = SEED)
+        fit_mvnormal(ex.μ̃, Matrix(ex.Σ̃), ex.a, ex.b; gamma = 1.0, seed = SEED)
     end
 
     ours = open(joinpath(OUTDIR, "ours_fits.csv"), "w")
