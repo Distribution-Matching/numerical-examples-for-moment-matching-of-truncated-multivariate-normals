@@ -88,11 +88,32 @@ The MomTrunc comparison needs R with the `MomTrunc` and `microbenchmark`
 packages; `REUSE_R=1` likewise re-scores its saved R output.
 The scripts need TruncatedDistributions.jl 0.7 or later, which implements
 the paper's averaged Frobenius loss
-`L = ½·(1/n)‖μA − μ̂‖² + γ·½·(1/n²)‖ΣA − Σ̂‖²_F` and its log-Cholesky
-parameter vector.
+`L = ½·(1/n)‖μA − μ̃‖² + γ·½·(1/n²)‖ΣA − Σ̃‖²_F`, computed on the
+standardised problem, and its log-Cholesky parameter vector.
 
 Each script prints a human-readable summary plus ready-to-paste LaTeX
 table rows. Dependencies are declared in `experiments/Project.toml`.
+
+### Run times
+
+The rerun of the loss-dependent benchmarks on 2026-11-30 (results
+`experiments/results/*_2026-11-30.txt`, TruncatedDistributions.jl at
+c2e8c7c) ran the scripts one after another, single-threaded, on an Apple
+M-series laptop. It took **about 1 h 48 min** in total:
+
+| script | wall-clock |
+|---|---|
+| `intro_example.jl` | 1 min |
+| `fit_table_closed.jl` | 8 min |
+| `fit_table.jl A` (FD and AD) | 22 min |
+| `t_fit_table.jl` | 52 min |
+| `tmvtnorm_adapter.jl` | 13 min |
+| `tmvtnorm_comparison.jl` | 5 min |
+| `tmvtnorm_loglik.R` | < 1 min |
+| `t_limit.jl` | 2 min |
+| `example_2_3_longrun.jl` | 5 min |
+
+The times include Julia start-up and compilation.
 
 ## Study summaries
 
