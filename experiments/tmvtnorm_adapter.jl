@@ -131,7 +131,7 @@ function main()
         println(@sprintf("%-5s %-12s %3s %-17s %9.2f %11.1e %5s", id, method,
                          unq(r[col["N"]]), unq(r[col["design"]]), t, L,
                          unq(r[col["convergence"]])))
-        push!(get!(latex, id, String[]), isnan(t) ? "--" : @sprintf("%.2f / %.1e", t, L))
+        push!(get!(latex, id, String[]), isnan(t) ? "--" : @sprintf("%.4f / %.1e", t, L))
     end
     println("\nCells (mle, gmm) per row:")
     for (id, _, _) in PANEL

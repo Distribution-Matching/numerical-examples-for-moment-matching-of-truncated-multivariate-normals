@@ -99,7 +99,7 @@ function fit_newuoa(p0, a, b, μ̂, Σ̂)
     return best[], t
 end
 
-cell(L, t) = isnan(t) ? "--" : @sprintf("%.2f / %.1e", t, L)
+cell(L, t) = isnan(t) ? "--" : @sprintf("%.4f / %.1e", t, L)
 
 function main()
     set_loss_gamma!(1.0)

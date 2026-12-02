@@ -280,7 +280,7 @@ end
 # Formatting
 # ----------------------------------------------------------------------
 
-fmt_t(t) = isnan(t) ? "--" : @sprintf("%.2f", t)
+fmt_t(t) = isnan(t) ? "--" : @sprintf("%.4f", t)
 fmt_L(L) = isnan(L) ? "--" : @sprintf("%.1e", L)
 cell(L, t) = (isnan(t) ? "--" : @sprintf("%s / %s", fmt_t(t), fmt_L(L)))
 

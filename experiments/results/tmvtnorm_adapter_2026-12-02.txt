@@ -1,0 +1,115 @@
+2.1   mle  N= 4 hadamard              0.05s  ok  convergence=0
+2.1   gmm  N= 4 hadamard              0.31s  ok  convergence=0
+2.2   mle  N= 4 hadamard              0.08s  ok  convergence=0
+2.2   gmm  N= 4 hadamard              0.26s  ok  convergence=0
+2.3   mle  N= 4 hadamard              0.07s  ok  convergence=0
+2.3   gmm  N= 4 hadamard              0.30s  ok  convergence=0
+2.4   mle  N= 4 hadamard              0.08s  ok  convergence=0
+2.4   gmm  N= 4 hadamard              0.25s  ok  convergence=0
+2.5   mle  N= 4 hadamard              0.23s  ok  convergence=1
+2.5   gmm  N= 4 hadamard              0.39s  ok  convergence=1
+3.1   mle  N= 4 hadamard              0.25s  ok  convergence=0
+3.1   gmm  N= 4 hadamard              2.19s  ok  convergence=1
+3.2   mle  N= 4 hadamard              0.34s  ok  convergence=0
+3.2   gmm  N= 4 hadamard              2.23s  ok  convergence=1
+3.3   mle  N= 4 hadamard              0.23s  ok  convergence=0
+3.3   gmm  N= 4 hadamard              1.88s  ok  convergence=1
+3.4   mle  N= 4 hadamard              0.16s  ok  convergence=0
+3.4   gmm  N= 4 hadamard              0.13s  ok  convergence=1
+3.5   mle  N= 4 hadamard              0.43s  ok  convergence=0
+3.5   gmm  N= 4 hadamard              1.22s  ok  convergence=10
+4.1   mle  N= 8 hadamard              0.76s  ok  convergence=0
+4.1   gmm  N= 8 hadamard              6.97s  ok  convergence=1
+5.1   mle  N= 8 hadamard              2.92s  ok  convergence=0
+5.1   gmm  N= 8 hadamard             23.56s  ok  convergence=1
+5.2   mle  N= 8 hadamard              3.08s  ok  convergence=0
+5.2   gmm  N= 8 hadamard             23.42s  ok  convergence=1
+5.3   mle  N= 8 hadamard              5.52s  ok  convergence=0
+5.3   gmm  N= 8 hadamard             26.94s  ok  convergence=1
+5.4   mle  N= 8 hadamard              2.31s  ok  convergence=0
+5.4   gmm  N= 8 hadamard              2.33s  ok  convergence=1
+6.1   mle  N= 8 hadamard             10.07s  ok  convergence=0
+6.1   gmm  N= 8 hadamard             60.00s  error: reached elapsed time limit  convergence=NA
+6.2   mle  N= 8 hadamard              6.88s  ok  convergence=0
+6.2   gmm  N= 8 hadamard             59.98s  error: reached elapsed time limit  convergence=NA
+7.1   mle  N= 8 hadamard             23.39s  ok  convergence=0
+7.1   gmm  N= 8 hadamard             60.00s  error: reached elapsed time limit  convergence=NA
+7.2   mle  N= 8 hadamard             20.50s  ok  convergence=0
+7.2   gmm  N= 8 hadamard             59.99s  error: reached elapsed time limit  convergence=NA
+8.1   mle  N=16 hadamard             59.96s  error: reached elapsed time limit  convergence=NA
+8.1   gmm  N=16 hadamard             59.99s  error: reached elapsed time limit  convergence=NA
+8.2   mle  N=16 hadamard             59.97s  error: reached elapsed time limit  convergence=NA
+8.2   gmm  N=16 hadamard             60.00s  error: reached elapsed time limit  convergence=NA
+8.3   mle  N=16 hadamard             43.68s  ok  convergence=0
+8.3   gmm  N=16 hadamard             59.97s  error: reached elapsed time limit  convergence=NA
+There were 15 warnings (use warnings() to see them)
+  Activating project at `~/git/ivana_yoni_work/numerical-examples-for-moment-matching-of-truncated-multivariate-normals/experiments`
+ex.   method         N design             time (s)     L (γ=1)  conv
+2.1   mle.tmvnorm    4 hadamard               0.05     8.3e-10     0
+2.1   gmm.tmvnorm    4 hadamard               0.31     6.5e-11     0
+2.2   mle.tmvnorm    4 hadamard               0.08     6.2e-08     0
+2.2   gmm.tmvnorm    4 hadamard               0.26     6.5e-09     0
+2.3   mle.tmvnorm    4 hadamard               0.07     4.5e-09     0
+2.3   gmm.tmvnorm    4 hadamard               0.30     3.2e-09     0
+2.4   mle.tmvnorm    4 hadamard               0.08     2.6e-12     0
+2.4   gmm.tmvnorm    4 hadamard               0.25     4.3e-10     0
+2.5   mle.tmvnorm    4 hadamard               0.23     1.2e-04     1
+2.5   gmm.tmvnorm    4 hadamard               0.39     2.1e-06     1
+3.1   mle.tmvnorm    4 hadamard               0.26     2.4e-03     0
+3.1   gmm.tmvnorm    4 hadamard               2.19     2.1e-03     1
+3.2   mle.tmvnorm    4 hadamard               0.34     5.0e-04     0
+3.2   gmm.tmvnorm    4 hadamard               2.23     2.8e-05     1
+3.3   mle.tmvnorm    4 hadamard               0.23     2.6e-08     0
+3.3   gmm.tmvnorm    4 hadamard               1.89     5.0e-05     1
+3.4   mle.tmvnorm    4 hadamard               0.16     5.8e-08     0
+3.4   gmm.tmvnorm    4 hadamard               0.13     8.2e-04     1
+3.5   mle.tmvnorm    4 hadamard               0.43     1.2e-03     0
+3.5   gmm.tmvnorm    4 hadamard               1.22     1.3e-03    10
+4.1   mle.tmvnorm    8 hadamard               0.76     1.5e-08     0
+4.1   gmm.tmvnorm    8 hadamard               6.97     4.8e-04     1
+5.1   mle.tmvnorm    8 hadamard               2.92     3.9e-04     0
+5.1   gmm.tmvnorm    8 hadamard              23.56     1.4e-04     1
+5.2   mle.tmvnorm    8 hadamard               3.08     1.1e-04     0
+5.2   gmm.tmvnorm    8 hadamard              23.42     2.1e-03     1
+5.3   mle.tmvnorm    8 hadamard               5.52     1.5e-03     0
+5.3   gmm.tmvnorm    8 hadamard              26.94     4.5e-03     1
+5.4   mle.tmvnorm    8 hadamard               2.31     3.1e-04     0
+5.4   gmm.tmvnorm    8 hadamard               2.33     8.0e-04     1
+6.1   mle.tmvnorm    8 hadamard              10.07     8.2e-04     0
+6.1   gmm.tmvnorm    8 hadamard                NaN         NaN    NA
+6.2   mle.tmvnorm    8 hadamard               6.88     1.5e-04     0
+6.2   gmm.tmvnorm    8 hadamard                NaN         NaN    NA
+7.1   mle.tmvnorm    8 hadamard              23.39     6.7e-05     0
+7.1   gmm.tmvnorm    8 hadamard                NaN         NaN    NA
+7.2   mle.tmvnorm    8 hadamard              20.50     4.1e-05     0
+7.2   gmm.tmvnorm    8 hadamard                NaN         NaN    NA
+8.1   mle.tmvnorm   16 hadamard                NaN         NaN    NA
+8.1   gmm.tmvnorm   16 hadamard                NaN         NaN    NA
+8.2   mle.tmvnorm   16 hadamard                NaN         NaN    NA
+8.2   gmm.tmvnorm   16 hadamard                NaN         NaN    NA
+8.3   mle.tmvnorm   16 hadamard              43.68     4.8e-03     0
+8.3   gmm.tmvnorm   16 hadamard                NaN         NaN    NA
+
+Cells (mle, gmm) per row:
+2.1 & 0.0550 / 8.3e-10 & 0.3120 / 6.5e-11
+2.2 & 0.0800 / 6.2e-08 & 0.2640 / 6.5e-09
+2.3 & 0.0670 / 4.5e-09 & 0.3030 / 3.2e-09
+2.4 & 0.0760 / 2.6e-12 & 0.2490 / 4.3e-10
+2.5 & 0.2340 / 1.2e-04 & 0.3880 / 2.1e-06
+3.1 & 0.2550 / 2.4e-03 & 2.1880 / 2.1e-03
+3.2 & 0.3390 / 5.0e-04 & 2.2270 / 2.8e-05
+3.3 & 0.2320 / 2.6e-08 & 1.8850 / 5.0e-05
+3.4 & 0.1560 / 5.8e-08 & 0.1260 / 8.2e-04
+3.5 & 0.4250 / 1.2e-03 & 1.2190 / 1.3e-03
+4.1 & 0.7550 / 1.5e-08 & 6.9730 / 4.8e-04
+5.1 & 2.9160 / 3.9e-04 & 23.5610 / 1.4e-04
+5.2 & 3.0790 / 1.1e-04 & 23.4230 / 2.1e-03
+5.3 & 5.5200 / 1.5e-03 & 26.9360 / 4.5e-03
+5.4 & 2.3150 / 3.1e-04 & 2.3340 / 8.0e-04
+6.1 & 10.0670 / 8.2e-04 & --
+6.2 & 6.8800 / 1.5e-04 & --
+7.1 & 23.3880 / 6.7e-05 & --
+7.2 & 20.5020 / 4.1e-05 & --
+8.1 & -- & --
+8.2 & -- & --
+8.3 & 43.6840 / 4.8e-03 & --

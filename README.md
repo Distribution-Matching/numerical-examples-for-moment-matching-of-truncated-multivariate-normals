@@ -11,7 +11,8 @@ Efficient Implementation for the Multivariate Normal and Student-t* (Carrizo Mol
 ## Layout
 
 ```
-experiments/moment_table.jl      # paper moment-cost table, normal rows
+experiments/moment_table.jl      # paper moment-cost table, normal rows: every
+                                 #   example with n ≤ 4, on the standardised problem
 experiments/gradient_table.jl    # paper gradient-cost table, normal columns:
                                  #   closed form vs AD vs FD, n = 1, …, 10
 experiments/bcd_trace.jl         # earlier draft's Figure 2 (data): a worked hybrid-BCD
@@ -33,15 +34,23 @@ experiments/tmvtnorm_adapter.R   #   targets, via an in-box pseudo-data set (cal
 experiments/t_fit_table.jl       # paper Student-t fit table: FD / AD / NEWUOA /
                                  #   explicit / explicit+WS, n = 2, …, 5
                                  #   (METHODS, ROWS env vars select a subset)
+experiments/fit_tables_latex.jl  # rows of the paper's normal and t fit tables,
+                                 #   with the speedup column, from the fit outputs
+experiments/run_pending_2026-12-02.sh  # the 2026-12-02 rerun, in order
+experiments/run_final_2026-12-03.sh    #   (second stage)
 experiments/t_limit.jl           # paper normal-limit table: t_ν fits for
-                                 #   ν = 10, …, 200 vs the normal fit
+                                 #   ν = 10, …, 200 vs the normal fit, every
+                                 #   example with n ≤ 4
 experiments/t_generic_loss.jl    # type-generic cubature loss of the t (FD/AD baselines)
-experiments/t_moment_table.jl    # paper moment-cost table, t rows
+experiments/t_moment_table.jl    # paper moment-cost table, t rows (as above)
+experiments/moment_tables_latex.jl  # rows of the paper's moment-cost table from
+                                 #   the two outputs above
 experiments/momtrunc_moment_table.jl  # moment tables of the paper's moment-cost table:
 experiments/momtrunc_moment_table.R   #   TruncatedDistributions.jl vs R package MomTrunc,
                                  #   normal and t_7 (calls R)
 experiments/t_gradient_table.jl  # paper gradient-cost table, t columns (closed form
-                                 #   vs ForwardDiff vs FD), n = 1, …, 6
+                                 #   vs ForwardDiff vs FD), n = 1, …, 10
+                                 #   (example ids as arguments select a subset)
 experiments/intro_example.jl     # paper introduction: the worked n = 3 example
                                  #   (forward moments; normal and t_5 fits)
 experiments/intro_figure.py      # paper Figure 1: the introduction's worked n = 3
@@ -93,6 +102,20 @@ standardised problem, and its log-Cholesky parameter vector.
 
 Each script prints a human-readable summary plus ready-to-paste LaTeX
 table rows. Dependencies are declared in `experiments/Project.toml`.
+The paper's moment-cost and fit tables are written from the dated
+outputs by two standard-library scripts:
+
+```sh
+julia experiments/moment_tables_latex.jl 2026-12-02 <paper>/sections
+julia experiments/fit_tables_latex.jl    2026-12-02 <paper>/sections
+```
+
+The moment-cost table works on the standardised problem of the paper
+(Section 2): each example is shifted and scaled by its own truncated
+mean and standard deviations, so that every conditional moment
+E[Z^κ | Z ∈ Aᶻ] is of order one, and errors are absolute. (Relative
+errors are ill-posed there, since E[Z] = 0.) The direct cubature's
+absolute tolerance is set on the same scale, at rtol·P(Z ∈ Aᶻ).
 
 ### Run times
 
@@ -114,6 +137,25 @@ M-series laptop. It took **about 1 h 48 min** in total:
 | `example_2_3_longrun.jl` | 5 min |
 
 The times include Julia start-up and compilation.
+
+The rerun of 2026-12-02/03 (results `experiments/results/*_2026-12-02.txt`,
+TruncatedDistributions.jl 0.7.0 at 42e4ddd; scripts
+`run_pending_2026-12-02.sh` and `run_final_2026-12-03.sh`) brought the
+moment-cost table to every example with n ≤ 4 on the standardised
+problem, extended the t gradient timings to n = 10 and the normal limit
+to every example with n ≤ 4, and timed the fits to 0.1 ms for the
+speedup columns. It took **about 3 h 28 min** in total:
+
+| script | wall-clock |
+|---|---|
+| `moment_table.jl` | 36 min |
+| `t_moment_table.jl` | 54 min |
+| `t_gradient_table.jl 7.1 8.1 10.1` | 18 min |
+| `t_limit.jl` | 3 min |
+| `fit_table_closed.jl` | 8 min |
+| `fit_table.jl A` (FD and AD) | 22 min |
+| `tmvtnorm_adapter.jl` | 13 min |
+| `t_fit_table.jl` | 54 min |
 
 ## Study summaries
 

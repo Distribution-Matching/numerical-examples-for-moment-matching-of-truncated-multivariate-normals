@@ -5,15 +5,22 @@ Populates Table~\ref{tab:kr-bench} in section "On efficient computation of
 truncated moments" of the paper "Moment Matching of Box-Truncated
 Elliptical Distributions, with Efficient Implementation for the
 Multivariate Normal and Student-t". For each (μ, Σ, A) configuration,
-compute every primitive moment {m^{(κ)} : 0 ≤ |κ| ≤ 4} at the underlying
-parameters via
+compute every primitive moment {m^{(κ)} : 0 ≤ |κ| ≤ 4} of the
+standardised problem via
     (a) the Kan–Robotti recursion with the Genz–Bretz QMC base case
         (TruncatedDistributions.jl with set_kr_base_backend!(:mvnormalcdf)),
         m = 10_000 QMC samples per box probability (package default);
     (b) direct adaptive cubature on each moment integral
-        (HCubature.jl at rtol = 1e-6).
-A tight-tolerance hcubature run gives the reference moments for the
-max-relative-error column. Infinite bounds are mapped to a bounded
+        (HCubature.jl at rtol = 1e-6, and absolute tolerance 1e-6 on the
+        scale of the moments, 1e-6·P(A)).
+Each example is standardised as in the paper (Section 2): with m and
+D = diag(S)^{1/2} the truncated mean and standard deviations of X,
+Z = D⁻¹(X − m) is truncated normal N(D⁻¹(μ − m), D⁻¹ΣD⁻¹) on
+Aᶻ = D⁻¹(A − m), the scale on which the solver computes the loss. Its
+conditional moments E[Z^κ | Z ∈ Aᶻ], 1 ≤ |κ| ≤ 4, are all of order one,
+and the error column is their maximum absolute error. (A relative error
+is ill-posed here: the first moments of Z vanish, and on symmetric boxes
+so do others.) A tight-tolerance hcubature run gives the reference. Infinite bounds are mapped to a bounded
 interval by a change of variables (`hcubature_inf`) for the cubature
 methods, as in t_moment_table.jl; the Kan–Robotti recursion handles ±Inf
 natively via the Genz–Bretz separation-of-variables step.
@@ -36,6 +43,7 @@ using HCubature
 using BenchmarkTools
 using LinearAlgebra
 using Printf
+using Random
 
 # All paper timings are single-thread: multithreaded OpenBLAS thrashes
 # on the recursion's many tiny (k ≤ n) triangular solves.
@@ -61,12 +69,23 @@ struct Config
     skip_hcubature::Bool
 end
 
+# Fixed seed of the QMC base case, so that errors reproduce run to run.
+const SEED = 20261202
+
+# The example, standardised by its own truncated mean m and standard
+# deviations D: Z = D⁻¹(X − m) ~ N(D⁻¹(μ − m), D⁻¹ΣD⁻¹) truncated to
+# D⁻¹(A − m). Any fixed (m, D) defines the coordinates; these come from
+# the recursion with the seeded base case.
 function bundled_config(label, n, idx, descr;
                         single_κ = nothing, skip_hcubature = false)
     ex = TruncatedDistributions.get_example(n = n, index = idx)
-    return Config(label, n, descr,
-                  Vector{Float64}(ex.μ), Matrix{Float64}(ex.Σ),
-                  Vector{Float64}(ex.a), Vector{Float64}(ex.b),
+    μ, Σ = Vector{Float64}(ex.μ), Matrix{Float64}(ex.Σ)
+    a, b = Vector{Float64}(ex.a), Vector{Float64}(ex.b)
+    set_kr_base_backend!(:mvnormalcdf); set_kr_base_rng!(MersenneTwister(SEED))
+    d = TruncatedMvNormal(μ, Σ, a, b)
+    m = Vector{Float64}(mean(d)); D = sqrt.(diag(Matrix(cov(d))))
+    Σᶻ = Σ ./ (D * D'); Σᶻ = (Σᶻ + Σᶻ') / 2
+    return Config(label, n, descr, (μ - m) ./ D, Σᶻ, (a - m) ./ D, (b - m) ./ D,
                   single_κ, skip_hcubature)
 end
 
@@ -117,6 +136,7 @@ end
 
 function moments_kr_qmc(cfg::Config, κs)
     set_kr_base_backend!(:mvnormalcdf)
+    set_kr_base_rng!(MersenneTwister(SEED))
     d = TruncatedMvNormal(cfg.μ, cfg.Σ, cfg.a, cfg.b; max_moment_levels = 4)
     out = Dict{Vector{Int}, Float64}()
     for κ in κs
@@ -146,41 +166,39 @@ function moment_hcubature(cfg::Config, κ; rtol, atol, maxevals)
     return val
 end
 
-function moments_hcubature(cfg::Config, κs; rtol, atol, maxevals = 50_000_000)
+# The moments of the standardised law are P(A)·E[Z^κ | A] with E[Z^κ | A]
+# of order one, and some vanish (E[Z] = 0). A purely relative tolerance
+# would demand those to absolute precision, so the absolute tolerance is
+# set on the scale of the moments: atol = atol_rel · P(A), with P(A) the
+# first (κ = 0) integral.
+function moments_hcubature(cfg::Config, κs; rtol, atol_rel, maxevals = 50_000_000)
     out = Dict{Vector{Int}, Float64}()
+    z = zeros(Int, cfg.n)
+    p = moment_hcubature(cfg, z; rtol = rtol, atol = 0.0, maxevals = maxevals)
     for κ in κs
-        out[κ] = moment_hcubature(cfg, κ; rtol = rtol, atol = atol,
+        out[κ] = κ == z ? p :
+                 moment_hcubature(cfg, κ; rtol = rtol, atol = atol_rel * p,
                                   maxevals = maxevals)
     end
     return out
 end
 
-# Reference: tight-tolerance hcubature. rtol = 1e-8 is more than
-# four orders of magnitude tighter than either method being measured
-# (Genz–Bretz QMC at m = 10_000 reaches ~1e-2 on the worst moments;
-# direct adaptive cubature at rtol = 1e-6 reaches ~1e-6 by request).
-# Tightening further to 1e-12 makes the n = 4 reference prohibitive.
+# Reference: tight-tolerance hcubature, two orders of magnitude tighter
+# than the timed cubature (rtol = atol_rel = 1e-6) and four tighter than
+# the Genz–Bretz QMC base case (~1e-4 on the standardised scale).
 moments_reference(cfg::Config, κs) =
-    moments_hcubature(cfg, κs; rtol = 1e-8, atol = 1e-12,
+    moments_hcubature(cfg, κs; rtol = 1e-8, atol_rel = 1e-10,
                       maxevals = 50_000_000)
 
 # ----------------------------------------------------------------------
-# Accuracy metric: max relative error across the moments (absolute when
-# the reference value is below 1e-15).
+# Accuracy metric: max absolute error of the conditional moments
+# E[Z^κ | Z ∈ Aᶻ] = m^{(κ)} / m^{(0)}, 1 ≤ |κ| ≤ 4, of the standardised law.
 # ----------------------------------------------------------------------
 
-function max_relerr(approx::Dict, ref::Dict, κs)
-    err = 0.0
-    for κ in κs
-        r = ref[κ]
-        e = if abs(r) > 1e-15
-            abs(approx[κ] - r) / abs(r)
-        else
-            abs(approx[κ] - r)
-        end
-        err = max(err, e)
-    end
-    return err
+function max_abserr(approx::Dict, ref::Dict, κs)
+    z = zeros(Int, length(first(κs)))
+    return maximum(abs(approx[κ] / approx[z] - ref[κ] / ref[z])
+                   for κ in κs if sum(κ) ≥ 1)
 end
 
 # ----------------------------------------------------------------------
@@ -231,14 +249,14 @@ function run_config(cfg::Config; kr_samples = 5, kr_seconds = 30,
 
     @info "config $(cfg.name): timing KR + Genz–Bretz QMC..."
     moments_kr = moments_kr_qmc(cfg, κs)
-    kr_err = max_relerr(moments_kr, ref, κs)
+    kr_err = max_abserr(moments_kr, ref, κs)
     kr_time = @belapsed moments_kr_qmc($cfg, $κs) samples=kr_samples seconds=kr_seconds
 
     @info "config $(cfg.name): timing direct hcubature..."
-    moments_hc = moments_hcubature(cfg, κs; rtol = 1e-6, atol = 1e-10)
-    hc_err = max_relerr(moments_hc, ref, κs)
+    moments_hc = moments_hcubature(cfg, κs; rtol = 1e-6, atol_rel = 1e-6)
+    hc_err = max_abserr(moments_hc, ref, κs)
     hc_time = @belapsed moments_hcubature($cfg, $κs;
-                                          rtol = 1e-6, atol = 1e-10) samples=hc_samples seconds=hc_seconds
+                                          rtol = 1e-6, atol_rel = 1e-6) samples=hc_samples seconds=hc_seconds
 
     r = ConfigResult(cfg.name, cfg.n, M, kr_time, kr_err, hc_time, hc_err)
     speedup = r.hc_time / r.kr_time
@@ -265,7 +283,7 @@ function main()
     @printf("%-6s | %3s | %4s | %-23s | %-23s | %-8s\n",
             "Cfg", "n", "M", "KR + Genz–Bretz QMC", "Direct hcubature", "Speedup")
     @printf("%-6s | %3s | %4s | %-23s | %-23s | %-8s\n",
-            "", "", "", "time (s) / max rel err", "time (s) / max rel err", "")
+            "", "", "", "time (s) / max abs err", "time (s) / max abs err", "")
     println("-"^85)
     for r in results
         kr_s = @sprintf("%.3e s / %s", r.kr_time, isnan(r.kr_err) ? "  --  " : @sprintf("%.2e", r.kr_err))

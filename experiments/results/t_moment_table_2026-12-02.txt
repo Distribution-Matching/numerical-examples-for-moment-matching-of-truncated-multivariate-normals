@@ -1,0 +1,26 @@
+Cfg   n    M    recursion    abs.err     cubature    abs.err  speedup
+2.1   2   15    1.834e-02    1.8e-09    1.841e-02    5.9e-08        1
+2.2   2   15    1.100e-02    3.0e-09    1.241e-02    1.5e-07        1
+2.3   2   15    2.183e-02    6.7e-10    2.202e-02    1.6e-08        1
+2.4   2   15    5.503e-03    3.7e-11    5.795e-03    4.6e-08        1
+2.5   2   15    1.516e-02    2.1e-09    2.008e-02    3.7e-07        1
+3.1   3   35    1.211e-01    1.1e-05    8.716e-01    4.5e-08        7
+3.2   3   35    9.888e-02    3.2e-04    5.889e-01    9.4e-08        6
+3.3   3   35    2.019e-01    3.3e-05    1.278e+01    6.8e-08       63
+3.4   3   35    1.793e-01    6.4e-09    4.293e+00    7.4e-08       24
+3.5   3   35    7.356e-02    1.4e-02    5.940e-02    1.8e-07        1
+4.1   4   70    4.951e-01    1.2e-05    1.325e+02    2.6e-08      268
+  Activating project at `~/git/ivana_yoni_work/numerical-examples-for-moment-matching-of-truncated-multivariate-normals/experiments`
+
+LaTeX rows:
+2.1 & 2 &  15 & $18.3$\,ms & $1.8\mathrm{e}\text{-}9$ && $18.4$\,ms & $5.9\mathrm{e}\text{-}8$ & $1\times$ \\
+2.2 & 2 &  15 & $11.0$\,ms & $3.0\mathrm{e}\text{-}9$ && $12.4$\,ms & $1.5\mathrm{e}\text{-}7$ & $1\times$ \\
+2.3 & 2 &  15 & $21.8$\,ms & $6.7\mathrm{e}\text{-}10$ && $22.0$\,ms & $1.6\mathrm{e}\text{-}8$ & $1\times$ \\
+2.4 & 2 &  15 & $5.5$\,ms & $3.7\mathrm{e}\text{-}11$ && $5.8$\,ms & $4.6\mathrm{e}\text{-}8$ & $1\times$ \\
+2.5 & 2 &  15 & $15.2$\,ms & $2.1\mathrm{e}\text{-}9$ && $20.1$\,ms & $3.7\mathrm{e}\text{-}7$ & $1\times$ \\
+3.1 & 3 &  35 & $121.1$\,ms & $1.1\mathrm{e}\text{-}5$ && $871.6$\,ms & $4.5\mathrm{e}\text{-}8$ & $7\times$ \\
+3.2 & 3 &  35 & $98.9$\,ms & $3.2\mathrm{e}\text{-}4$ && $588.9$\,ms & $9.4\mathrm{e}\text{-}8$ & $6\times$ \\
+3.3 & 3 &  35 & $201.9$\,ms & $3.3\mathrm{e}\text{-}5$ && $12.78$\,s & $6.8\mathrm{e}\text{-}8$ & $63\times$ \\
+3.4 & 3 &  35 & $179.3$\,ms & $6.4\mathrm{e}\text{-}9$ && $4.29$\,s & $7.4\mathrm{e}\text{-}8$ & $24\times$ \\
+3.5 & 3 &  35 & $73.6$\,ms & $1.4\mathrm{e}\text{-}2$ && $59.4$\,ms & $1.8\mathrm{e}\text{-}7$ & $1\times$ \\
+4.1 & 4 &  70 & $495.1$\,ms & $1.2\mathrm{e}\text{-}5$ && $132.49$\,s & $2.6\mathrm{e}\text{-}8$ & $268\times$ \\

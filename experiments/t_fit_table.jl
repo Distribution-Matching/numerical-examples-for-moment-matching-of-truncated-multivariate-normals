@@ -158,9 +158,9 @@ function fit_explicit_ws(ν, a, b, μ̂, Σ̂)
     return L, t
 end
 
-cell(L, t) = isnan(t) ? "--" : @sprintf("%.2f / %.1e", t, L)
+cell(L, t) = isnan(t) ? "--" : @sprintf("%.4f / %.1e", t, L)
 texcell(L, t) = isnan(t) ? "--" :
-    replace(@sprintf("%.2f / \$%.1e\$", t, L), r"e-0?(\d+)" => s"\\mathrm{e}\\text{-}\1")
+    replace(@sprintf("%.4f / \$%.1e\$", t, L), r"e-0?(\d+)" => s"\\mathrm{e}\\text{-}\1")
 
 function main()
     set_loss_gamma!(1.0)

@@ -9,7 +9,13 @@ scale matrix), compute every primitive moment {m^(κ) : |κ| ≤ 4} via
         Genz–Bretz QMC from AdditionalDistributions.jl at n ≥ 3
         (4·10^4 samples per probability), adaptive cubature at n = 2;
     (b) direct adaptive cubature on each moment integral (hcubature_inf,
-        rtol = 1e-6).
+        rtol = 1e-6, and absolute tolerance 1e-6·P(A) on the scale of the
+        moments).
+Each example is standardised as in the paper (Section 2) and in
+moment_table.jl: with m and D the truncated mean and standard deviations
+of X ~ t_7(μ, Σ) on A, Z = D⁻¹(X − m) is t_7(D⁻¹(μ − m), D⁻¹ΣD⁻¹)
+truncated to D⁻¹(A − m). The error column is the maximum absolute error
+of its conditional moments E[Z^κ | Z ∈ Aᶻ], 1 ≤ |κ| ≤ 4, all of order one.
 The reference is adaptive cubature at rtol = 1e-9 after mapping infinite
 coordinates to [0, 1) by x = a + t/(1-t) (resp. b - t/(1-t)) — clipping
 at μ ± 10σ, as done for the normal, would bias heavy-tailed t moments.
@@ -44,9 +50,19 @@ struct Cfg
     b::Vector{Float64}
     single_κ::Union{Nothing,Vector{Int}}
 end
-bundled(name, n, idx; single_κ = nothing) = (ex = get_example(n = n, index = idx);
-    Cfg(name, collect(Float64, ex.μ), Matrix{Float64}(ex.Σ), collect(Float64, ex.a),
-        collect(Float64, ex.b), single_κ))
+function bundled(name, n, idx; single_κ = nothing)
+    ex = get_example(n = n, index = idx)
+    μ, Σ = collect(Float64, ex.μ), Matrix{Float64}(ex.Σ)
+    a, b = collect(Float64, ex.a), collect(Float64, ex.b)
+    # Standardise by the example's own truncated mean and standard deviations
+    # (any fixed (m, D) defines the coordinates; these come from the seeded
+    # recursion).
+    set_kr_base_backend!(:mvnormalcdf); set_kr_base_rng!(MersenneTwister(SEED))
+    d = TruncatedMvT(NU, μ, Σ, a, b)
+    m = Vector{Float64}(mean(d)); D = sqrt.(diag(Matrix(cov(d))))
+    Σᶻ = Σ ./ (D * D'); Σᶻ = (Σᶻ + Σᶻ') / 2
+    return Cfg(name, (μ - m) ./ D, Σᶻ, (a - m) ./ D, (b - m) ./ D, single_κ)
+end
 
 # Every test example with n ≤ 4 (Appendix B), so that no selection is made.
 const CONFIGS = [
@@ -74,15 +90,19 @@ function moments_recursion(c::Cfg, κs)
     return Dict(κ => raw_moment(d, κ) for κ in κs)
 end
 
+# Absolute tolerance on the scale of the moments, atol = rtol·P(A), since
+# some moments of the standardised law vanish (see moment_table.jl).
 function moments_direct(c::Cfg, κs; rtol = 1e-6)
     D = MvTDist(NU, c.μ, c.Σ)
-    return Dict(κ => hcubature_inf(x -> prod(x[i]^κ[i] for i in eachindex(κ)) * pdf(D, x),
-                                   c.a, c.b; rtol = rtol, maxevals = 10^7)[1] for κ in κs)
+    f(κ, atol) = hcubature_inf(x -> prod(x[i]^κ[i] for i in eachindex(κ)) * pdf(D, x),
+                               c.a, c.b; rtol = rtol, atol = atol, maxevals = 10^7)[1]
+    z = zeros(Int, length(c.μ)); p = f(z, 0.0)
+    return Dict(κ => (κ == z ? p : f(κ, rtol * p)) for κ in κs)
 end
 
 function moments_reference(c::Cfg, κs)
     D = MvTDist(NU, c.μ, c.Σ); n = length(c.μ)
-    function mom(κ)
+    function mom(κ, atol)
         g(t) = begin
             x = similar(t); J = 1.0
             for i in 1:n
@@ -101,12 +121,17 @@ function moments_reference(c::Cfg, κs)
             v = prod(x[i]^κ[i] for i in 1:n) * pdf(D, x) * J
             isfinite(v) ? v : 0.0
         end
-        hcubature(g, zeros(n), ones(n); rtol = 1e-9, maxevals = 5 * 10^7)[1]
+        hcubature(g, zeros(n), ones(n); rtol = 1e-9, atol = atol, maxevals = 5 * 10^7)[1]
     end
-    return Dict(κ => mom(κ) for κ in κs)
+    z = zeros(Int, n); p = mom(z, 0.0)
+    return Dict(κ => (κ == z ? p : mom(κ, 1e-10 * p)) for κ in κs)
 end
 
-maxrel(A, R, κs) = maximum(abs(A[κ] - R[κ]) / max(abs(R[κ]), 1e-15) for κ in κs)
+# Max absolute error of the conditional moments m^(κ)/m^(0), 1 ≤ |κ| ≤ 4.
+function maxabs(A, R, κs)
+    z = zeros(Int, length(first(κs)))
+    return maximum(abs(A[κ] / A[z] - R[κ] / R[z]) for κ in κs if sum(κ) ≥ 1)
+end
 
 fmt_time(t) = t < 1e-3 ? @sprintf("\$%.0f\$\\,\\textmu s", t * 1e6) :
               t < 1.0  ? @sprintf("\$%.1f\$\\,ms", t * 1e3) : @sprintf("\$%.2f\$\\,s", t)
@@ -114,15 +139,15 @@ fmt_err(e) = replace(@sprintf("\$%.1e\$", e), r"e-0?(\d+)" => s"\\mathrm{e}\\tex
 
 function main()
     latex = String[]
-    @printf("%-4s %2s %4s %12s %10s %12s %10s %8s\n", "Cfg", "n", "M", "recursion", "rel.err",
-            "cubature", "rel.err", "speedup")
+    @printf("%-4s %2s %4s %12s %10s %12s %10s %8s\n", "Cfg", "n", "M", "recursion", "abs.err",
+            "cubature", "abs.err", "speedup")
     for c in CONFIGS
         n = length(c.μ)
         κs = c.single_κ === nothing ? multiindices(n, 4) : [c.single_κ]
         ref = moments_reference(c, κs)
-        mr = moments_recursion(c, κs); er = maxrel(mr, ref, κs)
+        mr = moments_recursion(c, κs); er = maxabs(mr, ref, κs)
         tr = @belapsed moments_recursion($c, $κs) samples = 5 seconds = 30
-        md = moments_direct(c, κs); ed = maxrel(md, ref, κs)
+        md = moments_direct(c, κs); ed = maxabs(md, ref, κs)
         td = @belapsed moments_direct($c, $κs) samples = 2 seconds = 60
         @printf("%-4s %2d %4d %12.3e %10.1e %12.3e %10.1e %8.0f\n", c.name, n, length(κs),
                 tr, er, td, ed, td / tr)
