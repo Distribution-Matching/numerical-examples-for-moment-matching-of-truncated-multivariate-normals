@@ -55,6 +55,7 @@ const CONFIGS = [
     bundled("2.1", 2, 1), bundled("2.4", 2, 4),
     bundled("3.1", 3, 1),
     bundled("4.1", 4, 1), bundled("5.1", 5, 1), bundled("6.1", 6, 1),
+    bundled("7.1", 7, 1), bundled("8.1", 8, 1), bundled("10.1", 10, 1),
 ]
 
 function eval_point(c::Cfg; pert = 0.05)
@@ -100,7 +101,9 @@ function main()
     latex = String[]
     @printf("%-4s %2s %3s %12s %12s %12s %10s %10s %12s\n", "Cfg", "n", "P", "closed t",
             "ForwardDiff", "FD", "AD err", "FD err", "closed N")
-    for c in CONFIGS
+    # Optional example names on the command line restrict the run,
+    # e.g. `julia ... t_gradient_table.jl 7.1 8.1 10.1`.
+    for c in (isempty(ARGS) ? CONFIGS : filter(c -> c.name in ARGS, CONFIGS))
         n = length(c.μ)
         p, μ̂, Σ̂ = eval_point(c)
         g = grad_closed(p, c, μ̂, Σ̂)

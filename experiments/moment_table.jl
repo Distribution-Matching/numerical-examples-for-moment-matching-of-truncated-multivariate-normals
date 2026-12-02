@@ -72,10 +72,17 @@ end
 
 const CONFIGS = [
     # --- KR vs hcubature on the full moment table (n = 2, 3) ---
+    # Every test example with n ≤ 4 (Appendix B), so that no selection is made.
     bundled_config("2.1", 2, 1, "bundled n=2 ex 1: off-centre, mild correlation"),
+    bundled_config("2.2", 2, 2, "bundled n=2 ex 2"),
+    bundled_config("2.3", 2, 3, "Manjunath–Wilhelm 2021 Ex. 1: semi-infinite"),
     bundled_config("2.4", 2, 4, "bundled n=2 ex 4: centred, mildly correlated, tight box"),
+    bundled_config("2.5", 2, 5, "Wilhelm–Manjunath 2010: semi-infinite"),
     bundled_config("3.1", 3, 1, "bundled n=3 ex 1: off-centre, finite asymmetric box"),
+    bundled_config("3.2", 3, 2, "bundled n=3 ex 2: semi-infinite"),
     bundled_config("3.3", 3, 3, "Genz–Bretz Phi3ex (G&B 2009 §1.3.1): centred, semi-infinite"),
+    bundled_config("3.4", 3, 4, "Manjunath–Wilhelm 2021 Ex. 2: semi-infinite"),
+    bundled_config("3.5", 3, 5, "MomTrunc documentation example"),
     # --- Full order-≤4 table (70 moments) at n = 4 ---
     bundled_config("4.1", 4, 1, "bundled n=4 ex 1: full moment table"),
     # The former KR-only scalability sweep (n = 5, 6, 7) has moved to

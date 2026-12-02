@@ -48,9 +48,12 @@ bundled(name, n, idx; single_κ = nothing) = (ex = get_example(n = n, index = id
     Cfg(name, collect(Float64, ex.μ), Matrix{Float64}(ex.Σ), collect(Float64, ex.a),
         collect(Float64, ex.b), single_κ))
 
+# Every test example with n ≤ 4 (Appendix B), so that no selection is made.
 const CONFIGS = [
-    bundled("2.1", 2, 1), bundled("2.4", 2, 4),
-    bundled("3.1", 3, 1), bundled("3.3", 3, 3),
+    bundled("2.1", 2, 1), bundled("2.2", 2, 2), bundled("2.3", 2, 3),
+    bundled("2.4", 2, 4), bundled("2.5", 2, 5),
+    bundled("3.1", 3, 1), bundled("3.2", 3, 2), bundled("3.3", 3, 3),
+    bundled("3.4", 3, 4), bundled("3.5", 3, 5),
     bundled("4.1", 4, 1),
 ]
 

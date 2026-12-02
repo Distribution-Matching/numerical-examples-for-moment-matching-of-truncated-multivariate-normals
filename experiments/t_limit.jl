@@ -2,7 +2,7 @@
 t_limit.jl
 
 Consistency check of the Student-t pipeline against the normal one as
-ν → ∞. On the normal targets of panel rows 2.1, 2.3, 3.1 and 4.1 — the
+ν → ∞. On the normal targets of every test example with n ≤ 4 — the
 exact truncated normal moments of each example, unrounded, so that an exact
 solution exists (the rounded target of row 2.3 is not attainable: the loss
 plateaus near 1e-4 while the parameters diverge) — fit the normal with fit_mvnormal and the t_ν
@@ -25,7 +25,10 @@ using Random
 
 BLAS.set_num_threads(1)
 
-const ROWS = [("2.1", 2, 1), ("2.3", 2, 3), ("3.1", 3, 1), ("4.1", 4, 1)]
+# Every test example with n ≤ 4 (Appendix B), so that no selection is made.
+const ROWS = [("2.1", 2, 1), ("2.2", 2, 2), ("2.3", 2, 3), ("2.4", 2, 4), ("2.5", 2, 5),
+              ("3.1", 3, 1), ("3.2", 3, 2), ("3.3", 3, 3), ("3.4", 3, 4), ("3.5", 3, 5),
+              ("4.1", 4, 1)]
 const NUS = (10.0, 50.0, 100.0, 200.0)
 const SEED = 20261015
 
