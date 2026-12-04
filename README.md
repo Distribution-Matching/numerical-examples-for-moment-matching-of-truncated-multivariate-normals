@@ -40,7 +40,7 @@ experiments/run_pending_2026-12-02.sh  # the 2026-12-02 rerun, in order
 experiments/run_final_2026-12-03.sh    #   (second stage)
 experiments/t_limit.jl           # paper normal-limit table: t_ν fits for
                                  #   ν = 5, 10, 20, 40 vs the normal fit, every
-                                 #   example with n ≤ 4
+                                 #   example with 2 ≤ n ≤ 4
 experiments/t_generic_loss.jl    # type-generic cubature loss of the t (FD/AD baselines)
 experiments/t_moment_table.jl    # paper moment-cost table, t rows (as above)
 experiments/state_counts.jl      # states the recursion evaluates per example
@@ -57,7 +57,7 @@ experiments/intro_example.jl     # paper introduction: the worked n = 3 example
                                  #   (forward moments; normal and t_5 fits)
 experiments/intro_figure.py      # paper Figure 1: the introduction's worked n = 3
                                  #   example (dots + wall marginals; needs matplotlib)
-experiments/example_moments.jl   # paper Table A.1: box probability and truncated
+experiments/example_moments.jl   # paper test-problem table: box probability and truncated
                                  #   moments of each example (normal, t_4, t_10)
 experiments/example_2_3_longrun.jl  # paper §6: example 2.3 run past the caps
 experiments/results/             # captured benchmark outputs, dated
@@ -173,6 +173,27 @@ location distances. `state_counts.jl` gives the box-probability column.
 | `t_limit.jl` | about 17 min |
 | `t_moment_table.jl` | 52 min |
 | `state_counts.jl` | seconds |
+
+## Numbers quoted in the paper's text
+
+Most numbers in the paper's benchmarks section are read off its tables,
+whose rows the scripts above print. The ones that appear only in the
+text come from these files in `experiments/results/`.
+
+| claim in the text | file | where |
+|---|---|---|
+| Example 3.5's box holds 12% of the normal mass | `example_moments_2026-11-25.txt` | row `3.5\|normal`, third field, m^(0) = 0.11935 (fields: example, law, m^(0), truncated mean, truncated covariance, QMC spread) |
+| AD agrees with the closed form to machine precision at n = 1 | `gradient_bench_2026-11-02.txt`, `t_gradient_table_2026-11-02.txt` | column `AD err`, rows 1.1 and 1.2: 7e-15 to 1.2e-14 |
+| AD agrees to 1e-9 for the t at n = 2, where both use cubature | `t_gradient_table_2026-11-02.txt` | column `AD err`, rows 2.1 and 2.4: 8.0e-10, 9.2e-10 |
+| otherwise AD agrees at the 1e-8 to 4e-4 level of the QMC noise | both gradient files | column `AD err`, rows 2.1, 2.4, 3.1: 1.5e-8 to 3.4e-4 |
+| FD sits at its O(ε) floor, about 1e-4 | both gradient files | column `FD err`: 1.0e-4 to 3.9e-4 |
+| maximum likelihood from data: our residuals, times, and `mle.tmvnorm`'s | `tmvtnorm_comparison_2026-11-30.txt` | second block, columns `time`, `max\|Δμ_A\|`, `max\|ΔΣ_A\|` |
+| normal-limit fits all reach a loss below 1e-10 | `t_limit_2026-12-04.txt` | column `loss`, largest 9.8e-11 |
+| box probabilities per example (moment-cost table) | `state_counts_2026-12-04.txt` | one row per example |
+
+The AD error is the largest relative error over the gradient's
+components, and the FD error the relative error in norm, both against
+the closed form (see the header of `gradient_table.jl`).
 
 ## Study summaries
 
