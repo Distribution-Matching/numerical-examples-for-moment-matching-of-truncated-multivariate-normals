@@ -1,7 +1,7 @@
 #=
 example_moments.jl
 
-Companion to Appendix A of the paper. For each example, prints the box
+Companion to the paper's appendix of test problems. For each example, prints the box
 probability m^(0) and the truncated mean and covariance under the normal
 and, up to n = 5, under t_4 and t_10 with the example's (μ, Σ) as location
 and scale. Cubature base case to n = 4; at n ≥ 5 the average of eight

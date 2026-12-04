@@ -70,7 +70,7 @@ function bundled(name, n, idx; single_κ = nothing)
     return Cfg(name, (μ - m) ./ D, Σᶻ, (a - m) ./ D, (b - m) ./ D, single_κ)
 end
 
-# Every test example with n ≤ 4 (Appendix B), so that no selection is made.
+# Every test example with n ≤ 4 (the paper's appendix of test problems), so that no selection is made.
 const CONFIGS = [
     bundled("2.1", 2, 1), bundled("2.2", 2, 2), bundled("2.3", 2, 3),
     bundled("2.4", 2, 4), bundled("2.5", 2, 5),

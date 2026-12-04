@@ -91,7 +91,7 @@ end
 
 const CONFIGS = [
     # --- KR vs hcubature on the full moment table (n = 2, 3) ---
-    # Every test example with n ≤ 4 (Appendix B), so that no selection is made.
+    # Every test example with n ≤ 4 (the paper's appendix of test problems), so that no selection is made.
     bundled_config("2.1", 2, 1, "bundled n=2 ex 1: off-centre, mild correlation"),
     bundled_config("2.2", 2, 2, "bundled n=2 ex 2"),
     bundled_config("2.3", 2, 3, "Manjunath–Wilhelm 2021 Ex. 1: semi-infinite"),

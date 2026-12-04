@@ -27,7 +27,7 @@ using Random
 
 BLAS.set_num_threads(1)
 
-# Every test example with n ≤ 4 (Appendix B), so that no selection is made.
+# Every test example with n ≤ 4 (the paper's appendix of test problems), so that no selection is made.
 const ROWS = [("2.1", 2, 1), ("2.2", 2, 2), ("2.3", 2, 3), ("2.4", 2, 4), ("2.5", 2, 5),
               ("3.1", 3, 1), ("3.2", 3, 2), ("3.3", 3, 3), ("3.4", 3, 4), ("3.5", 3, 5),
               ("4.1", 4, 1)]
