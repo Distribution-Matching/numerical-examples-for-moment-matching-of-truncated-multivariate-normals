@@ -39,7 +39,7 @@ experiments/fit_tables_latex.jl  # rows of the paper's normal and t fit tables,
 experiments/run_pending_2026-12-02.sh  # the 2026-12-02 rerun, in order
 experiments/run_final_2026-12-03.sh    #   (second stage)
 experiments/t_limit.jl           # paper normal-limit table: t_ν fits for
-                                 #   ν = 10, …, 200 vs the normal fit, every
+                                 #   ν = 5, 10, 20, 40 vs the normal fit, every
                                  #   example with n ≤ 4
 experiments/t_generic_loss.jl    # type-generic cubature loss of the t (FD/AD baselines)
 experiments/t_moment_table.jl    # paper moment-cost table, t rows (as above)
@@ -108,7 +108,7 @@ The paper's moment-cost and fit tables are written from the dated
 outputs by two standard-library scripts:
 
 ```sh
-julia experiments/moment_tables_latex.jl 2026-12-02 <paper>/sections 2026-12-04
+julia experiments/moment_tables_latex.jl 2026-12-02 2026-12-04 2026-12-04 <paper>/sections
 julia experiments/fit_tables_latex.jl    2026-12-02 <paper>/sections
 ```
 
@@ -158,6 +158,21 @@ speedup columns. It took **about 3 h 28 min** in total:
 | `fit_table.jl A` (FD and AD) | 22 min |
 | `tmvtnorm_adapter.jl` | 13 min |
 | `t_fit_table.jl` | 54 min |
+
+The update of 2026-12-04 (results `experiments/results/*_2026-12-04.txt`,
+same package version) reran two scripts. `t_moment_table.jl` now also
+computes, by both methods, the moments of order ≤ 2 of the helper law t_5
+that the gradient needs (Corollary 1(b)), so the t rows of the moment-cost
+table cover every moment one gradient needs. `t_limit.jl` moved to
+ν = 5, 10, 20, 40 and to the deterministic `:hcubature` base case, whose
+accuracy removes the noise floor the randomised QMC put under the smallest
+location distances. `state_counts.jl` gives the box-probability column.
+
+| script | wall-clock |
+|---|---|
+| `t_limit.jl` | about 17 min |
+| `t_moment_table.jl` | 52 min |
+| `state_counts.jl` | seconds |
 
 ## Study summaries
 

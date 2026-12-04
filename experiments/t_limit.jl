@@ -6,10 +6,12 @@ Consistency check of the Student-t pipeline against the normal one as
 exact truncated normal moments of each example, unrounded, so that an exact
 solution exists (the rounded target of row 2.3 is not attainable: the loss
 plateaus near 1e-4 while the parameters diverge) — fit the normal with fit_mvnormal and the t_ν
-with fit_mvt for ν ∈ {10, 50, 100, 200}, both to a tight loss target, and
+with fit_mvt for ν ∈ {5, 10, 20, 40} (doubling, so the distance should halve per column), both to a tight loss target, and
 report the distance between the fitted t location/scale and the fitted
 normal mean/covariance. Since t_ν(μ, Σ) → N(μ, Σ), the distance should
-vanish, at rate O(1/ν).
+vanish, at rate O(1/ν). The deterministic :hcubature base case is used throughout: the
+randomised-QMC default (error about 1e-5) put a noise floor under the
+smallest location distances.
 
 Run from the repository root:
     OPENBLAS_NUM_THREADS=1 julia --project=experiments experiments/t_limit.jl
@@ -29,12 +31,12 @@ BLAS.set_num_threads(1)
 const ROWS = [("2.1", 2, 1), ("2.2", 2, 2), ("2.3", 2, 3), ("2.4", 2, 4), ("2.5", 2, 5),
               ("3.1", 3, 1), ("3.2", 3, 2), ("3.3", 3, 3), ("3.4", 3, 4), ("3.5", 3, 5),
               ("4.1", 4, 1)]
-const NUS = (10.0, 50.0, 100.0, 200.0)
+const NUS = (5.0, 10.0, 20.0, 40.0)
 const SEED = 20261015
 
 function targets(n, idx)
     ex = get_example(n = n, index = idx)
-    set_kr_base_backend!(:mvnormalcdf); set_kr_base_rng!(MersenneTwister(SEED))
+    set_kr_base_backend!(:hcubature); set_kr_base_rng!(MersenneTwister(SEED))
     a = collect(Float64, ex.a); b = collect(Float64, ex.b)
     d = RecursiveMomentsBoxTruncatedMvNormal(collect(Float64, ex.μ),
             TruncatedDistributions.PDMat(Matrix{Float64}(ex.Σ)), a, b; max_moment_levels = 2)
@@ -45,7 +47,7 @@ function targets(n, idx)
 end
 
 function main()
-    set_kr_base_backend!(:mvnormalcdf)
+    set_kr_base_backend!(:hcubature)
     kw = (; gamma = 1.0, ftarget = 1e-10, iterations = 300, time_limit = 300.0, seed = SEED)
     println(@sprintf("%-5s %6s %10s %12s %12s %8s", "ex.", "ν", "loss", "max|Δμ|", "max|ΔΣ|", "time"))
     latex = String[]

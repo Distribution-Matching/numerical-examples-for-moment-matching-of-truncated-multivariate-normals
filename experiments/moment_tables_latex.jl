@@ -7,15 +7,13 @@ from the dated outputs of moment_table.jl (normal) and t_moment_table.jl
 header and caption.
 
 Needs only the standard library. Run from the repository root:
-    julia experiments/moment_tables_latex.jl DATE <paper>/sections STATES_DATE
+    julia experiments/moment_tables_latex.jl NORMAL_DATE T_DATE STATES_DATE <paper>/sections
 =#
 
 using Printf
 
 const RES = joinpath(@__DIR__, "results")
-const DATE = ARGS[1]
-const SECTIONS = ARGS[2]
-const STATES_DATE = ARGS[3]
+const NORMAL_DATE, T_DATE, STATES_DATE, SECTIONS = ARGS
 
 # state_counts.jl: "3.1     3 0                19        1       39        3"
 const STATES = Dict{String, Tuple{Int, Int}}()
@@ -44,7 +42,7 @@ row(law, id, M, S, tr, er, tc, ec) =
 
 lines = String[]
 # moment_table.jl: "2.1    |   2 |   15 | 4.620e-04 s / 1.23e-07   | 1.089e-02 s / 2.34e-07 |   23.6x"
-for line in eachline(joinpath(RES, "moment_table_$DATE.txt"))
+for line in eachline(joinpath(RES, "moment_table_$NORMAL_DATE.txt"))
     m = match(r"^(\d\.\d)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\S+) s / (\S+)\s*\|\s*(\S+) s / (\S+)", line)
     m === nothing && continue
     v = parse.(Float64, m.captures[4:7])
@@ -54,15 +52,12 @@ end
 push!(lines, "\\midrule")
 first_t = true
 # t_moment_table.jl: "2.1   2   15    1.834e-02    1.8e-09    1.841e-02    5.9e-08        1"
-for line in eachline(joinpath(RES, "t_moment_table_$DATE.txt"))
+for line in eachline(joinpath(RES, "t_moment_table_$T_DATE.txt"))
     m = match(r"^(\d\.\d)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+\S+$", line)
     m === nothing && continue
     v = parse.(Float64, m.captures[4:7])
-    # Corollary 1(b): the gradient also needs the binomial(n+2, 2) moments of
-    # order ≤ 2 of the helper law, which the t_7 recursion computes along the way.
-    nt = parse(Int, m[2])
-    push!(lines, row(first_t ? "\$t_7\$" : "", m[1], parse(Int, m[3]) + binomial(nt + 2, 2),
-                     STATES[m[1]][2], v...))
+    # M already counts the binomial(n+2, 2) helper moments of Corollary 1(b).
+    push!(lines, row(first_t ? "\$t_7\$" : "", m[1], parse(Int, m[3]), STATES[m[1]][2], v...))
     global first_t = false
 end
 
