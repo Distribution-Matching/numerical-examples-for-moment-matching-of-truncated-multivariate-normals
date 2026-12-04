@@ -3,7 +3,7 @@ state_counts.jl
 
 Number of states (box probabilities) that the recursion evaluates to
 compute all moments up to order 4, for the normal and the Student-t_7,
-on every test example with n ≤ 4 (the rows of the paper's Table 3).
+on every test example with n ≤ 4 (the rows of the paper's moment benchmark table).
 
 States are counted as the package builds them, keeping only those the
 recursion reaches: a face at an infinite end has a vanishing density

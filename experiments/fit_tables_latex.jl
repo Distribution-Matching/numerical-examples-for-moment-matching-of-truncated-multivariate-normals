@@ -1,7 +1,7 @@
 #=
 fit_tables_latex.jl
 
-Regenerates the bodies of the paper's Tables 5 and 6 (normal and t fits).
+Regenerates the bodies of the paper's normal-fit and t-fit tables.
 
 Reads the dated outputs of fit_table_closed.jl (NEWUOA and our method),
 fit_table.jl A (L-BFGS with FD and AD gradients, n ≤ 4),

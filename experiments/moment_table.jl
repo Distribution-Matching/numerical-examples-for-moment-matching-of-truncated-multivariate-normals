@@ -106,7 +106,7 @@ const CONFIGS = [
     bundled_config("4.1", 4, 1, "bundled n=4 ex 1: full moment table"),
     # The former KR-only scalability sweep (n = 5, 6, 7) has moved to
     # gradient_table.jl, where the closed-form gradient column carries
-    # the same scaling information for the paper's Table 2.
+    # the same scaling information for the paper's gradient-cost table.
 ]
 
 # ----------------------------------------------------------------------
