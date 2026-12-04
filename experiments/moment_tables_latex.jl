@@ -58,7 +58,11 @@ for line in eachline(joinpath(RES, "t_moment_table_$DATE.txt"))
     m = match(r"^(\d\.\d)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+\S+$", line)
     m === nothing && continue
     v = parse.(Float64, m.captures[4:7])
-    push!(lines, row(first_t ? "\$t_7\$" : "", m[1], parse(Int, m[3]), STATES[m[1]][2], v...))
+    # Corollary 1(b): the gradient also needs the binomial(n+2, 2) moments of
+    # order ≤ 2 of the helper law, which the t_7 recursion computes along the way.
+    nt = parse(Int, m[2])
+    push!(lines, row(first_t ? "\$t_7\$" : "", m[1], parse(Int, m[3]) + binomial(nt + 2, 2),
+                     STATES[m[1]][2], v...))
     global first_t = false
 end
 
