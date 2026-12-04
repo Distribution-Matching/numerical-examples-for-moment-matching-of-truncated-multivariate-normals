@@ -43,8 +43,10 @@ experiments/t_limit.jl           # paper normal-limit table: t_ν fits for
                                  #   example with n ≤ 4
 experiments/t_generic_loss.jl    # type-generic cubature loss of the t (FD/AD baselines)
 experiments/t_moment_table.jl    # paper moment-cost table, t rows (as above)
+experiments/state_counts.jl      # states the recursion evaluates per example
+                                 #   (states column of the moment-cost table)
 experiments/moment_tables_latex.jl  # rows of the paper's moment-cost table from
-                                 #   the two outputs above
+                                 #   the three outputs above
 experiments/momtrunc_moment_table.jl  # moment tables of the paper's moment-cost table:
 experiments/momtrunc_moment_table.R   #   TruncatedDistributions.jl vs R package MomTrunc,
                                  #   normal and t_7 (calls R)
@@ -106,7 +108,7 @@ The paper's moment-cost and fit tables are written from the dated
 outputs by two standard-library scripts:
 
 ```sh
-julia experiments/moment_tables_latex.jl 2026-12-02 <paper>/sections
+julia experiments/moment_tables_latex.jl 2026-12-02 <paper>/sections 2026-12-04
 julia experiments/fit_tables_latex.jl    2026-12-02 <paper>/sections
 ```
 

@@ -3,10 +3,11 @@ moment_tables_latex.jl
 
 Regenerates the body of the paper's moment-cost table (tab_moment_bench.tex)
 from the dated outputs of moment_table.jl (normal) and t_moment_table.jl
-(Student-t_7), keeping the header and caption.
+(Student-t_7), and the state counts of state_counts.jl, keeping the
+header and caption.
 
 Needs only the standard library. Run from the repository root:
-    julia experiments/moment_tables_latex.jl DATE <paper>/sections
+    julia experiments/moment_tables_latex.jl DATE <paper>/sections STATES_DATE
 =#
 
 using Printf
@@ -14,6 +15,14 @@ using Printf
 const RES = joinpath(@__DIR__, "results")
 const DATE = ARGS[1]
 const SECTIONS = ARGS[2]
+const STATES_DATE = ARGS[3]
+
+# state_counts.jl: "3.1     3 0                19        1       39        3"
+const STATES = Dict{String, Tuple{Int, Int}}()
+for line in eachline(joinpath(RES, "state_counts_$STATES_DATE.txt"))
+    m = match(r"^(\d\.\d)\s+\d+\s+\d+\s+(\d+)\s+\d+\s+(\d+)\s+\d+$", line)
+    m === nothing || (STATES[m[1]] = (parse(Int, m[2]), parse(Int, m[3])))
+end
 
 # Three significant digits, in µs, ms, or s.
 function ftime(t)
@@ -29,8 +38,8 @@ end
 
 fspeed(x) = x < 9.95 ? @sprintf("\$%.1f\\times\$", x) : @sprintf("\$%.0f\\times\$", x)
 
-row(law, id, n, M, tr, er, tc, ec) =
-    @sprintf("%-6s & %s & %d & %3d & %s & %s && %s & %s & %s \\\\", law, id, n, M,
+row(law, id, M, S, tr, er, tc, ec) =
+    @sprintf("%-6s & %s & %3d & %3d & %s & %s && %s & %s & %s \\\\", law, id, M, S,
              ftime(tr), ferr(er), ftime(tc), ferr(ec), fspeed(tc / tr))
 
 lines = String[]
@@ -39,8 +48,8 @@ for line in eachline(joinpath(RES, "moment_table_$DATE.txt"))
     m = match(r"^(\d\.\d)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*(\S+) s / (\S+)\s*\|\s*(\S+) s / (\S+)", line)
     m === nothing && continue
     v = parse.(Float64, m.captures[4:7])
-    push!(lines, row(isempty(lines) ? "normal" : "", m[1], parse(Int, m[2]),
-                     parse(Int, m[3]), v...))
+    push!(lines, row(isempty(lines) ? "normal" : "", m[1], parse(Int, m[3]),
+                     STATES[m[1]][1], v...))
 end
 push!(lines, "\\midrule")
 first_t = true
@@ -49,7 +58,7 @@ for line in eachline(joinpath(RES, "t_moment_table_$DATE.txt"))
     m = match(r"^(\d\.\d)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+\S+$", line)
     m === nothing && continue
     v = parse.(Float64, m.captures[4:7])
-    push!(lines, row(first_t ? "\$t_7\$" : "", m[1], parse(Int, m[2]), parse(Int, m[3]), v...))
+    push!(lines, row(first_t ? "\$t_7\$" : "", m[1], parse(Int, m[3]), STATES[m[1]][2], v...))
     global first_t = false
 end
 
